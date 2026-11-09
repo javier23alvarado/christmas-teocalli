@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /bailarines/{telefono} {
+      allow read: if true;
+      allow create: if telefono.matches('^[0-9]{10}$')
+                    && request.resource.data.nombre is string
+                    && request.resource.data.nombre.size() > 0
+                    && request.resource.data.claveHash is string
+                    && request.resource.data.claveHash.size() > 0;
+      allow update: if telefono.matches('^[0-9]{10}$')
+                    && request.resource.data.nombre is string
+                    && request.resource.data.nombre.size() > 0
+                    && (
+                      !('claveHash' in resource.data)
+                      || resource.data.claveHash == ''
+                      || request.resource.data.claveHash == resource.data.claveHash
+                    );
+    }
+  }
+}
+

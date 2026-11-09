@@ -1,0 +1,2696 @@
+/* ==========================================================================
+   CHRISTMAS TEOCALLI — Hoja de Estilos Principal
+   Temática: "Whoville / Grinch Festivo Alegre" (Luminosa, colorida, tierna y navideña)
+   Mantiene 100% la estructura de clases, IDs y compatibilidad con app.js / PDF.
+   ========================================================================== */
+
+:root {
+  /* 1. Fondos Luminosos y Festivos (Villa Quién de Día / Nieve Invernal) */
+  --bg-canvas: linear-gradient(180deg, #E8F5E9 0%, #D7ECD9 40%, #C8E6C9 100%);
+  --bg-snow-milk: #F4FAF4;
+
+  /* 2. Acentos del Grinch y Navidad Alegre */
+  --grinch-lime: #99E836;
+  --grinch-green: #88D629;
+  --grinch-dark: #2E7D32;
+  --grinch-forest: #1B431C;
+  --grinch-glow: rgba(136, 214, 41, 0.45);
+  --grinch-glow-strong: 0 0 24px rgba(153, 232, 54, 0.75), 0 8px 20px rgba(46, 125, 50, 0.22);
+
+  --santa-red: #E52535;
+  --santa-dark: #B71C1C;
+  --santa-grad: linear-gradient(135deg, #FF3B4B 0%, #E52535 60%, #C61826 100%);
+  --candy-white: #FFFFFF;
+  --fur-white: #FFFFFF;
+
+  --gold-sunny: #FFC83B;
+  --gold-soft: #FFF3B0;
+  --gold-dark: #D97706;
+  --gold-metallic: linear-gradient(135deg, #FFF59D 0%, #FFC83B 55%, #F59E0B 100%);
+
+  /* 3. Superficies, Tarjetas y Pasteles Alegres */
+  --card-bg: #FFFFFF;
+  --card-bg-soft: #F9FDF9;
+  --card-inner-light: #FFFDF8;
+  --pastel-cream: #FFFDF8;
+  --pastel-yellow: #FFFBEB;
+  --pastel-mint: #F0FDF4;
+  --pastel-berry: #FFF5F5;
+  --pastel-sky: #F8FAFC;
+
+  --border-lime: 2px solid var(--grinch-lime);
+  --border-soft-green: #C8E6C9;
+  --border-cream: #E6E1D6;
+
+  /* 4. Tipografías y Textos Ultra Legibles */
+  --text-title-forest: #1B431C;
+  --text-title-red: #E52535;
+  --text-primary: #2D3748;
+  --text-muted: #4A634E;
+  --text-light: #FFFFFF;
+
+  /* Sombras Suaves y Aireadas */
+  --shadow-card: 0 12px 35px rgba(50, 100, 50, 0.12);
+  --shadow-card-hover: 0 18px 42px rgba(46, 125, 50, 0.2), 0 0 0 3px rgba(153, 232, 54, 0.45);
+  --shadow-modal: 0 26px 65px rgba(27, 67, 28, 0.25);
+  --glow-red: 0 10px 24px rgba(229, 37, 53, 0.32);
+
+  /* Tipografía y Radios */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  --transition-smooth: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-bounce: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================================================
+   SCROLLBARS PERSONALIZADAS (Luminosas y Festivas)
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E8F5E9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--grinch-lime), var(--grinch-dark));
+  border-radius: var(--radius-pill);
+  border: 2px solid #E8F5E9;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--santa-red);
+}
+
+/* ==========================================================================
+   RESET & BASE GLOBAL
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--grinch-dark) #E8F5E9;
+  scrollbar-width: thin;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #E8F5E9;
+  background-image: var(--bg-canvas);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Copos de nieve suaves y destellos alegres de Villa Quién */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    radial-gradient(6px 6px at 10% 15%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(8px 8px at 24% 38%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(5px 5px at 38% 12%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(9px 9px at 56% 26%, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(6px 6px at 74% 16%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(10px 10px at 88% 34%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(7px 7px at 16% 68%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(8px 8px at 44% 76%, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(6px 6px at 68% 82%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(9px 9px at 90% 72%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.7) 0%, transparent 55%),
+    radial-gradient(circle at 18% 20%, rgba(153, 232, 54, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(255, 200, 59, 0.18) 0%, transparent 42%);
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ==========================================================================
+   HEADER & BARRA DE NAVEGACIÓN (Blanco Nieve + Borde Candy Cane Fino y Brillante)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(50, 100, 50, 0.1);
+}
+
+/* Borde inferior bastón de caramelo (candy cane: rojo, blanco y verde lima) fino y brillante */
+.site-header::after {
+  content: '';
+  display: block;
+  height: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--santa-red) 0px,
+    var(--santa-red) 12px,
+    var(--candy-white) 12px,
+    var(--candy-white) 22px,
+    var(--grinch-lime) 22px,
+    var(--grinch-lime) 34px,
+    var(--candy-white) 34px,
+    var(--candy-white) 42px
+  );
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 78px;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: var(--text-title-forest);
+}
+
+.brand-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+  border: 2px solid var(--grinch-lime);
+  padding: 5px;
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);
+  transition: var(--transition-bounce);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.brand:hover .brand-star {
+  transform: rotate(-10deg) scale(1.1);
+  box-shadow: 0 6px 16px rgba(136, 214, 41, 0.55);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.42rem;
+  color: var(--santa-red);
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.brand-subtitle {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--text-title-forest);
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.58rem 1.2rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  transition: var(--transition-smooth);
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text-title-forest);
+  background: #ECFCCB;
+  border-color: var(--grinch-lime);
+  box-shadow: 0 4px 12px rgba(136, 214, 41, 0.28);
+}
+
+/* ==========================================================================
+   BOTONES E INTERACCIONES (Rojo Caramelo con Rebote Festivo y Verde Lima)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 0.72rem 1.5rem;
+  border-radius: 50px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition-bounce);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--santa-grad);
+  color: var(--candy-white);
+  border-color: #FFFFFF;
+  border-radius: 50px;
+  box-shadow: var(--glow-red), 0 4px 0 #990F1C;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #FF4D5B 0%, #E52535 60%, #B71C1C 100%);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 14px 28px rgba(229, 37, 53, 0.4), 0 5px 0 #990F1C;
+}
+
+.btn-primary:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-outline {
+  background: var(--candy-white);
+  color: var(--text-title-forest);
+  border: 2px solid var(--grinch-lime);
+  box-shadow: 0 4px 12px rgba(50, 100, 50, 0.1);
+}
+
+.btn-outline:hover {
+  background: var(--grinch-lime);
+  color: var(--text-title-forest);
+  border-color: var(--grinch-dark);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(136, 214, 41, 0.35);
+}
+
+.btn-ghost {
+  background: var(--candy-white);
+  color: var(--text-title-forest);
+  border: 2px solid var(--border-soft-green);
+  box-shadow: 0 4px 12px rgba(50, 100, 50, 0.08);
+}
+
+.btn-ghost:hover {
+  background: #ECFCCB;
+  color: var(--text-title-forest);
+  border-color: var(--grinch-lime);
+  transform: translateY(-2px);
+}
+
+.btn-sm {
+  padding: 0.48rem 1.05rem;
+  font-size: 0.84rem;
+}
+
+.btn-lg {
+  padding: 0.92rem 1.9rem;
+  font-size: 1rem;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--santa-red);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.btn-link:hover {
+  color: var(--santa-dark);
+}
+
+/* ==========================================================================
+   HERO, BUSCADOR BLANCO PURO & CONTADOR VERDE LIMA ALEGRE
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  padding-top: 2.25rem;
+  padding-bottom: 4.5rem;
+}
+
+.view-section {
+  animation: fadeInView 0.4s ease-out;
+}
+
+@keyframes fadeInView {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-intro {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 2.25rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+  color: var(--candy-white);
+  background: var(--santa-grad);
+  padding: 0.36rem 1.15rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--candy-white);
+  margin-bottom: 0.85rem;
+  box-shadow: 0 6px 16px rgba(229, 37, 53, 0.25);
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 4.6vw, 3.3rem);
+  color: var(--text-title-forest);
+  margin-bottom: 0.7rem;
+  line-height: 1.14;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hero-desc {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 1.75rem;
+}
+
+.search-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 450px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1.15rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  color: var(--grinch-dark);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.86rem 2.6rem 0.86rem 2.95rem;
+  border-radius: 50px;
+  border: 2px solid var(--grinch-lime);
+  background: var(--candy-white);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(50, 100, 50, 0.1);
+  transition: var(--transition-smooth);
+}
+
+.search-input::placeholder {
+  color: #6B826E;
+  font-weight: 500;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--grinch-dark);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(153, 232, 54, 0.4), 0 10px 25px rgba(50, 100, 50, 0.15);
+}
+
+.clear-search-btn {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ECFCCB;
+  border: 1.5px solid var(--grinch-lime);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-title-forest);
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-smooth);
+}
+
+.clear-search-btn:hover {
+  background: var(--santa-red);
+  color: var(--candy-white);
+  border-color: var(--santa-red);
+}
+
+.tree-meta-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Badge del contador: Fondo verde lima alegre (#99E836), texto verde bosque oscuro en negrita */
+.stats-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--grinch-lime);
+  border: 2px solid var(--candy-white);
+  padding: 0.64rem 1.25rem;
+  border-radius: 50px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-title-forest);
+  box-shadow: 0 8px 22px rgba(136, 214, 41, 0.35);
+}
+
+.dot-live {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--santa-red);
+  box-shadow: 0 0 0 2px var(--candy-white);
+}
+
+/* ==========================================================================
+   EL ÁRBOL NAVIDEÑO VIVO, LA MANO DEL GRINCH Y LAS ESFERAS DE CARAMELO
+   ========================================================================== */
+.tree-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+}
+
+.tree-container {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-top: 42px;
+  user-select: none;
+}
+
+/* Halo luminoso cálido detrás del pino sobre el fondo claro */
+.tree-container::before {
+  content: '';
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 85%;
+  height: 78%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 200, 59, 0.22) 45%,
+    transparent 74%
+  );
+  filter: blur(22px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Mano peluda del Grinch: Travesura divertida con sombra suave de volumen y profundidad */
+.grinch-hand-deco {
+  position: absolute;
+  top: 11%;
+  right: -4%;
+  width: 175px;
+  height: 120px;
+  z-index: 15;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 12px 16px rgba(27, 67, 28, 0.26))
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.14));
+  animation: grinchHandSneak 4.2s ease-in-out infinite alternate;
+  transform-origin: 100% 40%;
+}
+
+.grinch-hand-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes grinchHandSneak {
+  0% {
+    transform: translateX(8px) rotate(4deg);
+  }
+  50% {
+    transform: translateX(-6px) rotate(-3deg);
+  }
+  100% {
+    transform: translateX(2px) rotate(2deg);
+  }
+}
+
+/* Estrella Dorada Radiante en la Punta */
+.tree-star-wrapper {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter:
+    drop-shadow(0 0 18px rgba(255, 200, 59, 0.95))
+    drop-shadow(0 6px 14px rgba(217, 119, 6, 0.35));
+  animation: pulseStar 3.2s infinite ease-in-out;
+}
+
+.tree-star {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+/* Núcleo del Logo Teocalli en la Estrella (Sin fondo circular rosa/rojo) */
+.star-teocalli-core {
+  position: relative;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.star-teocalli-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(120, 53, 15, 0.85)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.4));
+}
+
+@keyframes pulseStar {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+
+  50% {
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+.tree-foliage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 500 / 620;
+  z-index: 2;
+  perspective: 900px;
+}
+
+.tree-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter:
+    drop-shadow(0 18px 32px rgba(27, 67, 28, 0.25))
+    drop-shadow(0 4px 12px rgba(46, 125, 50, 0.18));
+}
+
+.ornaments-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Posiciones Fijas de los 10 Slots en el Pino (% top y left) */
+.tree-ornament.slot-0 {
+  top: 24%;
+  left: 50%;
+}
+
+.tree-ornament.slot-1 {
+  top: 36%;
+  left: 39%;
+}
+
+.tree-ornament.slot-2 {
+  top: 36%;
+  left: 61%;
+}
+
+.tree-ornament.slot-3 {
+  top: 51%;
+  left: 31%;
+}
+
+.tree-ornament.slot-4 {
+  top: 50%;
+  left: 50%;
+}
+
+.tree-ornament.slot-5 {
+  top: 51%;
+  left: 69%;
+}
+
+.tree-ornament.slot-6 {
+  top: 68%;
+  left: 23%;
+}
+
+.tree-ornament.slot-7 {
+  top: 67%;
+  left: 41%;
+}
+
+.tree-ornament.slot-8 {
+  top: 67%;
+  left: 59%;
+}
+
+.tree-ornament.slot-9 {
+  top: 68%;
+  left: 77%;
+}
+
+.tree-ornament {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+  transform-origin: 50% 0%;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+  opacity: 1;
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.35s ease;
+}
+
+.tree-ornament.is-rotating-out {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.75) rotateY(85deg);
+  pointer-events: none;
+}
+
+/* Casquillo dorado soleado de la esfera */
+.tree-ornament::before {
+  content: '';
+  width: 13px;
+  height: 7px;
+  background: var(--gold-metallic);
+  border: 1px solid #FFFFFF;
+  border-radius: 3px 3px 0 0;
+  margin-bottom: -1px;
+  box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.ornament-sphere {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 2.5px solid var(--candy-white);
+  box-shadow:
+    0 8px 18px rgba(27, 67, 28, 0.32),
+    inset -4px -4px 10px rgba(0, 0, 0, 0.25),
+    inset 3px 3px 8px rgba(255, 255, 255, 0.65);
+  transition: var(--transition-bounce);
+  color: var(--candy-white);
+  font-weight: 800;
+  font-size: 0.94rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Reflejo de luz blanco glossy tipo cereza de caramelo */
+.ornament-sphere::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  width: 16px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 78%);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+/* Esferas Rojas Brillantes como Cerezas de Caramelo */
+.ornament-red .ornament-sphere,
+.ornament-cream .ornament-sphere {
+  background: radial-gradient(circle at 32% 30%, #FF8A93 0%, #E52535 58%, #990F1C 100%);
+  color: var(--candy-white);
+}
+
+/* Esferas Verde Lima con Acabado Brillante (Glossy) */
+.ornament-pine .ornament-sphere {
+  background: radial-gradient(circle at 32% 30%, #E2FF99 0%, #99E836 55%, #3E8E14 100%);
+  color: var(--text-title-forest);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Esferas Doradas Soleadas con Acabado Brillante */
+.ornament-gold .ornament-sphere {
+  background: radial-gradient(circle at 32% 30%, #FFF9C4 0%, #FFC83B 58%, #D97706 100%);
+  color: #422006;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.ornament-sphere img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ornament-label {
+  margin-top: 5px;
+  background: var(--candy-white);
+  color: var(--text-title-forest);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--grinch-lime);
+  box-shadow: 0 4px 10px rgba(27, 67, 28, 0.22);
+  max-width: 114px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: var(--transition-smooth);
+}
+
+/* Efecto :hover en Esferas: Crecen ligeramente (scale 1.15) con destello brillante */
+.tree-ornament:hover {
+  z-index: 25;
+  transform: translate(-50%, -52%) scale(1.15);
+}
+
+.tree-ornament:hover .ornament-sphere {
+  box-shadow:
+    0 0 22px rgba(255, 255, 255, 0.95),
+    0 0 32px rgba(153, 232, 54, 0.85),
+    0 10px 22px rgba(27, 67, 28, 0.35);
+  border-color: var(--gold-sunny);
+}
+
+.tree-ornament:hover .ornament-label {
+  background: var(--santa-grad);
+  color: var(--candy-white);
+  border-color: var(--candy-white);
+  box-shadow: 0 6px 14px rgba(229, 37, 53, 0.38);
+}
+
+.tree-ornament.is-dimmed {
+  opacity: 0.28;
+  filter: grayscale(0.65);
+  transform: translate(-50%, -50%) scale(0.88);
+}
+
+.tree-ornament.is-highlighted {
+  z-index: 22;
+  animation: ornamentPulseHighlight 1.15s infinite ease-in-out;
+}
+
+.tree-ornament.is-highlighted .ornament-sphere {
+  box-shadow:
+    0 0 24px rgba(255, 200, 59, 0.95),
+    0 0 36px rgba(153, 232, 54, 0.9),
+    0 0 0 3px var(--candy-white);
+}
+
+@keyframes ornamentPulseHighlight {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+
+  50% {
+    transform: translate(-50%, -58%) scale(1.22);
+  }
+}
+
+/* ==========================================================================
+   CARRUSEL DINÁMICO DE BAILARINES (5 POR VISTA, TARJETAS BLANCAS FESTIVAS)
+   ========================================================================== */
+.dancers-directory {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.directory-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.directory-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--text-title-forest);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+}
+
+.directory-subtitle {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+.carousel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.carousel-viewport {
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  padding: 0.65rem 0.35rem;
+}
+
+.dancers-carousel-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.05rem;
+  width: 100%;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.dancers-carousel-track.is-static-centered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.dancers-carousel-track.is-static-centered .dancer-card {
+  flex: 0 1 215px;
+}
+
+.dancers-carousel-track.is-fading {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Tarjetas del carrusel: Fondo blanco puro, esquinas 20px, borde superior festivo y sombra suave */
+.dancer-card {
+  background: var(--card-bg);
+  border: 2px solid #E2F2E4;
+  border-radius: 20px;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-bounce);
+  width: 100%;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.dancer-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--grinch-lime);
+}
+
+.dancer-card:nth-child(even)::before {
+  background: var(--santa-red);
+}
+
+.dancer-card:hover {
+  transform: translateY(-7px);
+  border-color: var(--grinch-lime);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--candy-white);
+  background: radial-gradient(circle at 32% 30%, #FF8A93, #E52535 60%, #990F1C);
+  overflow: hidden;
+  border: 3px solid var(--grinch-lime);
+  box-shadow: 0 6px 14px rgba(50, 100, 50, 0.16);
+}
+
+.dancer-card:nth-child(even) .card-avatar {
+  background: radial-gradient(circle at 32% 30%, #E2FF99, #88D629 60%, #2E7D32);
+  color: var(--text-title-forest);
+  border-color: var(--santa-red);
+}
+
+.dancer-card:nth-child(3n) .card-avatar {
+  background: radial-gradient(circle at 32% 30%, #FFF9C4, #FFC83B 60%, #D97706);
+  color: #422006;
+  border-color: var(--grinch-lime);
+}
+
+.card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-info {
+  width: 100%;
+  min-width: 0;
+}
+
+.card-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-title-forest);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-preview {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 0.2rem;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.mini-tag {
+  font-size: 0.69rem;
+  font-weight: 800;
+  padding: 0.18rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background: #F0FDF4;
+  color: var(--text-title-forest);
+  border: 1.5px solid var(--grinch-lime);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-tag.tag-surprise {
+  background: var(--santa-grad);
+  color: var(--candy-white);
+  border-color: var(--santa-red);
+}
+
+/* Flechas de navegación redondeadas con fondo blanco, sombra suave y bordes festivos */
+.carousel-arrow {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--grinch-lime);
+  background: var(--candy-white);
+  color: var(--text-title-forest);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-bounce);
+}
+
+.carousel-arrow:hover {
+  background: var(--santa-grad);
+  color: var(--candy-white);
+  border-color: var(--candy-white);
+  box-shadow: var(--glow-red);
+  transform: scale(1.1);
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--grinch-dark);
+  background: var(--candy-white);
+  cursor: pointer;
+  padding: 0;
+  transition: var(--transition-smooth);
+}
+
+.carousel-dot.active {
+  width: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--santa-red);
+  border-color: var(--santa-red);
+  box-shadow: 0 2px 8px rgba(229, 37, 53, 0.35);
+}
+
+.empty-tree-state {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--card-bg);
+  border: 2px dashed var(--grinch-lime);
+  border-radius: 20px;
+  padding: 2.5rem 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.empty-tree-state h3 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--text-title-forest);
+  margin-bottom: 0.45rem;
+}
+
+.empty-tree-state p {
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* ==========================================================================
+   VISTA 2: PORTAL DEL BAILARÍN, SWITCH "¡SORPRÉNDEME!" & FORMULARIO DETALLADO
+   ========================================================================== */
+.portal-wrapper {
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.portal-top-bar {
+  margin-bottom: 1.15rem;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 2px solid var(--grinch-lime);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--santa-red) 0px,
+    var(--santa-red) 14px,
+    var(--candy-white) 14px,
+    var(--candy-white) 24px,
+    var(--grinch-lime) 24px,
+    var(--grinch-lime) 38px,
+    var(--candy-white) 38px,
+    var(--candy-white) 48px
+  );
+}
+
+.portal-header {
+  text-align: center;
+  margin-bottom: 1.85rem;
+}
+
+.portal-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  color: var(--text-title-forest);
+  margin-bottom: 0.45rem;
+}
+
+.portal-desc {
+  color: var(--text-primary);
+  font-size: 0.96rem;
+}
+
+/* Paso 1: Acceso con Celular + Palabra Clave */
+.lookup-form {
+  background: var(--pastel-mint);
+  padding: 1.35rem 1.4rem;
+  border-radius: 18px;
+  border: 2px solid var(--grinch-lime);
+  margin-bottom: 1.75rem;
+  box-shadow: 0 6px 20px rgba(50, 100, 50, 0.08);
+}
+
+.lookup-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.lookup-field {
+  min-width: 0;
+}
+
+.lookup-action {
+  display: flex;
+  align-items: flex-end;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.keyword-input {
+  padding-right: 2.65rem;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 0.6rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0.25rem;
+  opacity: 0.78;
+  transition: var(--transition-smooth);
+}
+
+.toggle-password-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.lookup-submit-btn {
+  height: 45px;
+  padding: 0 1.65rem;
+}
+
+.input-error {
+  border-color: var(--santa-red) !important;
+  box-shadow: 0 0 0 3px rgba(229, 37, 53, 0.25) !important;
+}
+
+.phone-input {
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+/* Banners de Estado */
+.status-banner {
+  padding: 0.95rem 1.2rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.status-banner.status-existing {
+  background: #ECFCCB;
+  color: var(--text-title-forest);
+  border: 2px solid var(--grinch-lime);
+}
+
+.status-banner.status-new {
+  background: #FFF5F5;
+  color: var(--santa-dark);
+  border: 2px solid var(--santa-red);
+}
+
+/* Interruptor Principal: Modo "¡Sorpréndeme! 🎁" */
+.surprise-me-card {
+  background: linear-gradient(135deg, #F7FEE7 0%, #ECFCCB 100%);
+  border: 2px solid var(--grinch-lime);
+  border-radius: 20px;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.65rem;
+  box-shadow: 0 8px 24px rgba(136, 214, 41, 0.2);
+  transition: var(--transition-smooth);
+}
+
+.surprise-me-card.is-active {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border-color: var(--gold-sunny);
+  box-shadow: 0 10px 28px rgba(255, 200, 59, 0.3);
+}
+
+.surprise-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.surprise-switch-control {
+  position: relative;
+  width: 58px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.surprise-checkbox {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.surprise-slider {
+  position: absolute;
+  inset: 0;
+  background: #CBD5E1;
+  border: 2px solid #94A3B8;
+  border-radius: var(--radius-pill);
+  transition: var(--transition-smooth);
+}
+
+.surprise-slider::before {
+  content: '';
+  position: absolute;
+  height: 22px;
+  width: 22px;
+  left: 3px;
+  bottom: 3px;
+  border-radius: 50%;
+  background: var(--candy-white);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: var(--transition-smooth);
+}
+
+.surprise-checkbox:checked + .surprise-slider {
+  background: var(--santa-red);
+  border-color: var(--santa-dark);
+}
+
+.surprise-checkbox:checked + .surprise-slider::before {
+  transform: translateX(25px);
+  background: var(--candy-white);
+}
+
+.surprise-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.surprise-title {
+  font-family: var(--font-serif);
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--text-title-forest);
+}
+
+.surprise-me-card.is-active .surprise-title {
+  color: var(--santa-red);
+}
+
+.surprise-subtitle {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.surprise-active-banner {
+  margin-top: 1.1rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--candy-white);
+  color: var(--text-title-forest);
+  border: 2px dashed var(--santa-red);
+  font-size: 0.94rem;
+  text-align: center;
+  animation: fadeInView 0.28s ease-out;
+}
+
+.detailed-preferences-container {
+  transition: opacity 0.3s ease;
+}
+
+/* Secciones del Formulario con Tonos Pastel Alegres */
+.form-section {
+  border: 2px solid #D9F99D;
+  border-radius: 20px;
+  padding: 1.55rem;
+  margin-bottom: 1.55rem;
+  background: var(--pastel-cream);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(50, 100, 50, 0.08);
+}
+
+.form-section:nth-of-type(even) {
+  background: var(--pastel-mint);
+  border-color: #BBF7D0;
+}
+
+.section-legend {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 0.32rem 1.05rem;
+  color: var(--candy-white);
+  background: var(--santa-grad);
+  border: 2px solid var(--candy-white);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  box-shadow: 0 4px 12px rgba(229, 37, 53, 0.25);
+}
+
+/* Subida de Foto de Perfil */
+.profile-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  margin-bottom: 1.45rem;
+  flex-wrap: wrap;
+}
+
+.avatar-preview-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #E2FF99, #88D629);
+  border: 3px solid var(--santa-red);
+  box-shadow: 0 6px 16px rgba(50, 100, 50, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  font-size: 2.1rem;
+}
+
+.upload-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-grid-2 .form-group,
+.form-grid-3 .form-group {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-title-forest);
+  margin-bottom: 0.45rem;
+}
+
+.form-group .form-input,
+.form-group .form-textarea {
+  margin-top: auto;
+}
+
+.req {
+  color: var(--santa-red);
+  font-weight: 800;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.74rem 0.98rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #CBD5E1;
+  background: var(--candy-white);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  transition: var(--transition-smooth);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #94A3B8;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--grinch-dark);
+  box-shadow: 0 0 0 3px rgba(153, 232, 54, 0.38);
+}
+
+.input-readonly {
+  background: #F1F5F9;
+  color: #64748B;
+  border-color: #E2E8F0;
+  cursor: not-allowed;
+  font-weight: 700;
+}
+
+.form-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  font-weight: 500;
+}
+
+/* Radio Pills, Checkboxes de Souvenirs & Campos Condicionales */
+.preference-row {
+  background: var(--candy-white);
+  border: 1.5px solid #E2E8F0;
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(50, 100, 50, 0.05);
+}
+
+.preference-row:last-child {
+  margin-bottom: 0;
+}
+
+.gender-preference-row {
+  margin-top: 1.1rem;
+}
+
+.toggle-label-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.toggle-subhint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.toggle-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.toggle-group .form-label {
+  margin-bottom: 0;
+}
+
+.radio-pills {
+  display: inline-flex;
+  background: #F1F5F9;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid #E2E8F0;
+}
+
+.radio-pill {
+  cursor: pointer;
+}
+
+.radio-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radio-pill span {
+  display: inline-block;
+  padding: 0.36rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #475569;
+  transition: var(--transition-smooth);
+}
+
+.radio-pill input:checked + span {
+  background: var(--grinch-lime);
+  color: var(--text-title-forest);
+  box-shadow: 0 3px 10px rgba(136, 214, 41, 0.4);
+}
+
+/* Casillas estilizadas (Checkbox Chips) para Souvenirs */
+.checkbox-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.checkbox-chip {
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkbox-chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--candy-white);
+  border: 1.5px solid #CBD5E1;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: var(--transition-smooth);
+}
+
+.checkbox-chip span:hover {
+  border-color: var(--grinch-lime);
+  background: #F7FEE7;
+}
+
+.checkbox-chip input:checked + span {
+  background: var(--santa-grad);
+  color: var(--candy-white);
+  border-color: var(--santa-red);
+  box-shadow: 0 4px 10px rgba(229, 37, 53, 0.28);
+}
+
+.conditional-field {
+  margin-top: 0.95rem;
+  padding-top: 0.95rem;
+  border-top: 1.5px dashed #CBD5E1;
+  animation: fadeInView 0.24s ease-out;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.65rem;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   MODAL DE DESEOS Y PERFIL (REFORMA TOTAL: Luminoso, Blanco Puro y Pasteles)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(27, 67, 28, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: fadeBackdrop 0.25s ease-out;
+}
+
+@keyframes fadeBackdrop {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--candy-white);
+  color: var(--text-primary);
+  border: 3px solid var(--grinch-lime);
+  border-radius: 24px;
+  box-shadow: var(--shadow-modal);
+  padding: 0 1.85rem 1.65rem;
+  animation: scaleModal 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Marco superior festivo rojo caramelo y verde lima */
+.modal-card::before {
+  content: '';
+  display: block;
+  margin: 0 -1.85rem;
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--santa-red) 0px,
+    var(--santa-red) 14px,
+    var(--candy-white) 14px,
+    var(--candy-white) 24px,
+    var(--grinch-lime) 24px,
+    var(--grinch-lime) 38px,
+    var(--candy-white) 38px,
+    var(--candy-white) 48px
+  );
+}
+
+@keyframes scaleModal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--grinch-lime);
+  background: var(--pastel-mint);
+  color: var(--text-title-forest);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-bounce);
+}
+
+.modal-close:hover {
+  background: var(--santa-red);
+  color: var(--candy-white);
+  border-color: var(--santa-red);
+  transform: rotate(90deg) scale(1.08);
+}
+
+/* Cabecera en Blanco Puro Luminoso con Detalles Navideños */
+.modal-header {
+  text-align: center;
+  margin: 0 -1.85rem 1.4rem;
+  padding: 1.65rem 1.5rem 1.35rem;
+  background: var(--candy-white);
+  border-bottom: 2px dashed #D9F99D;
+  color: var(--text-primary);
+  position: relative;
+}
+
+/* Avatar con marco circular verde peludo brillante y ribete de nieve blanco */
+.modal-avatar-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  margin: 0 auto 0.75rem;
+  border: 4px solid var(--grinch-lime);
+  background: radial-gradient(circle at 35% 35%, #E2FF99, #88D629);
+  color: var(--text-title-forest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 4px var(--candy-white),
+    0 10px 25px rgba(50, 100, 50, 0.22);
+}
+
+.modal-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-avatar-initials {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-title-forest);
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--candy-white);
+  background: var(--santa-grad);
+  padding: 0.26rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+  box-shadow: 0 4px 10px rgba(229, 37, 53, 0.22);
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: var(--text-title-forest);
+}
+
+.modal-header-subtags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.modal-subtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 0.26rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--pastel-mint);
+  color: var(--text-title-forest);
+  border: 1.5px solid var(--grinch-lime);
+}
+
+.modal-subtag.subtag-joke {
+  background: var(--pastel-yellow);
+  color: #92400E;
+  border-color: var(--gold-sunny);
+}
+
+/* Banner Divertido de Villa Quién cuando el bailarín eligió "¡Sorpréndeme!" */
+.modal-surprise-hero {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 55%, #ECFCCB 100%);
+  border: 2.5px dashed var(--grinch-lime);
+  border-radius: 20px;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 8px 24px rgba(50, 100, 50, 0.1);
+}
+
+.modal-surprise-icon {
+  font-size: 2.6rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.modal-surprise-quote {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--text-title-forest);
+  line-height: 1.45;
+}
+
+/* Cajas de Contenido Internas en Tonos Pastel Alegres */
+.wishlist-section {
+  background: var(--pastel-cream);
+  border: 2px solid #FDE68A;
+  border-radius: 18px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 6px 18px rgba(50, 100, 50, 0.06);
+}
+
+/* 1. Deseos Especiales / Regalos: Amarillo Suave Soleado */
+.wishlist-section:nth-of-type(1) {
+  background: var(--pastel-yellow);
+  border-color: #FCD34D;
+}
+
+/* 2. Broma / Chuscos: Verde Menta Claro */
+.wishlist-section:nth-of-type(2) {
+  background: var(--pastel-mint);
+  border-color: #BEF264;
+}
+
+/* 3. Comida y Antojos: Crema Cálido (#FFFDF8) */
+.wishlist-section:nth-of-type(3) {
+  background: #FFFDF8;
+  border-color: #FDE68A;
+}
+
+/* 4. Frutas y Bebidas: Rosa / Frutos Rojos Pastel Suave */
+.wishlist-section:nth-of-type(4) {
+  background: var(--pastel-berry);
+  border-color: #FECDD3;
+}
+
+/* 5. Postres y Dulces: Verde Menta Claro */
+.wishlist-section:nth-of-type(5) {
+  background: var(--pastel-mint);
+  border-color: #A7F3D0;
+}
+
+/* 6. Souvenirs y Gustos Pop: Amarillo / Crema Alegre */
+.wishlist-section:nth-of-type(6) {
+  background: var(--pastel-yellow);
+  border-color: #FDE68A;
+}
+
+/* 7. Ropa y Calzado: Blanco Invernal / Cielo Suave */
+.wishlist-section:nth-of-type(7) {
+  background: var(--pastel-sky);
+  border-color: #CBD5E1;
+}
+
+.wishlist-heading {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--text-title-forest);
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1.5px dashed rgba(46, 125, 50, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.wishlist-heading-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Insignias (Badges) del Modal */
+.modal-status-badge {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.22rem 0.75rem;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-yes {
+  background: var(--grinch-lime);
+  color: var(--text-title-forest);
+  border: 1.5px solid var(--grinch-dark);
+}
+
+.badge-no {
+  background: #FEE2E2;
+  color: var(--santa-dark);
+  border: 1px solid #FCA5A5;
+}
+
+.souvenir-badges-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.souvenir-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0.28rem 0.82rem;
+  border-radius: var(--radius-pill);
+  background: var(--santa-grad);
+  color: var(--candy-white);
+  border: 1.5px solid var(--candy-white);
+  box-shadow: 0 3px 8px rgba(229, 37, 53, 0.22);
+}
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.wishlist-item {
+  background: var(--candy-white);
+  padding: 0.78rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(46, 125, 50, 0.15);
+  box-shadow: 0 2px 6px rgba(50, 100, 50, 0.04);
+}
+
+.wishlist-item-full {
+  grid-column: 1 / -1;
+}
+
+.wishlist-item-alert {
+  background: #FFF1F2;
+  border-color: #FDA4AF;
+}
+
+.wishlist-item-alert .wishlist-label {
+  color: var(--santa-red);
+}
+
+.wishlist-highlight {
+  background: #FFFFFF;
+  border: 2px solid var(--grinch-lime);
+  box-shadow: 0 4px 12px rgba(153, 232, 54, 0.2);
+}
+
+.wishlist-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--grinch-dark);
+  margin-bottom: 0.2rem;
+}
+
+.wishlist-value {
+  font-size: 0.93rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: pre-line;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1.5px dashed #CBD5E1;
+}
+
+.modal-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Botón de Descargar Tarjetas en Verde Lima Alegre con Texto Verde Bosque Oscuro */
+.btn-pdf-download {
+  background: linear-gradient(135deg, #B5F44A 0%, #99E836 55%, #7AC142 100%);
+  color: var(--text-title-forest);
+  font-weight: 800;
+  border: 2px solid var(--grinch-dark);
+  box-shadow: 0 6px 16px rgba(136, 214, 41, 0.35);
+}
+
+.btn-pdf-download:hover:not(:disabled) {
+  background: linear-gradient(135deg, #C9FF66 0%, #A3E635 55%, #88D629 100%);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 22px rgba(136, 214, 41, 0.5);
+}
+
+.btn-pdf-download:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.modal-timestamp {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   PLANTILLA DE TARJETAS DE REGALO IMPRIMIBLES (PDF / html2pdf.js + html2canvas)
+   Arquitectura a prueba de fallos con <table class="cards-table"> (2 cols x 3 filas)
+   y contenedor de dimensiones fijas (760px x 1060px) con jsPDF unit: 'px'.
+   ========================================================================== */
+.pdf-print-staging-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 760px;
+  z-index: 9999;
+  background: #FFFFFF;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.pdf-print-document {
+  width: 760px;
+  min-width: 760px;
+  max-width: 760px;
+  background: #FFFFFF;
+  color: #2C1810;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Contenedor de cada hoja de impresión */
+.pdf-sheet {
+  width: 760px;
+  height: 1060px;
+  padding: 16px 20px;
+  margin: 0;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  page-break-after: always;
+  page-break-inside: avoid;
+  overflow: hidden;
+  position: relative;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #88D629;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #2C1810;
+}
+
+.sheet-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #E52535;
+}
+
+.sheet-subtitle {
+  font-size: 11.5px;
+  color: #1B431C;
+}
+
+.cards-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 12px 10px;
+  table-layout: fixed;
+}
+
+.card-cell {
+  width: 50%;
+  vertical-align: top;
+  padding: 0;
+}
+
+.card-cell-empty {
+  height: 310px;
+}
+
+/* Tarjeta individual compacta */
+.gift-card {
+  position: relative;
+  border: 1.5px dashed #E52535;
+  border-radius: 10px;
+  background: #FFFDF9;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  height: 310px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pdf-cut-scissor {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  background: #FFFFFF;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1;
+  color: #E52535;
+}
+
+/* Encabezado compacto de la tarjeta */
+.card-header-bar {
+  background: #E52535;
+  color: #FFFFFF;
+  border-radius: 6px;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.card-badge-days {
+  background: #ECFCCB;
+  color: #1B431C;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Datos y dedicatoria */
+.card-body {
+  font-size: 11px;
+  color: #2C1810;
+  margin: 6px 0;
+}
+
+.card-field {
+  margin-bottom: 5px;
+  line-height: 1.35;
+}
+
+.card-field:last-child {
+  margin-bottom: 0;
+}
+
+.card-field-label {
+  font-weight: 800;
+  color: #2E7D32;
+  text-transform: uppercase;
+  font-size: 10px;
+  margin-right: 4px;
+}
+
+.card-field-val {
+  font-weight: 700;
+  color: #2C1810;
+}
+
+.card-field-date {
+  font-weight: 800;
+  color: #E52535;
+}
+
+.card-field-handwrite {
+  border-bottom: 1px dotted #8F7C6D;
+  color: #654E40;
+  font-size: 10.5px;
+  font-style: italic;
+}
+
+.card-dedication {
+  border: 1px solid #EAD8C0;
+  background: #FAFAF7;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 4px 0;
+  font-size: 10px;
+  color: #7A5C3E;
+  font-weight: 700;
+}
+
+.card-lines {
+  border-bottom: 1px dotted #B0A090;
+  height: 18px;
+  margin-top: 2px;
+}
+
+/* Pie con pista o deseo */
+.card-footer-tip {
+  background: #F7FEE7;
+  border: 1px solid #BEF264;
+  color: #1B431C;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   HOJA 4: TARJETA ESPECIAL "EL GRAN REGALO FINAL" — 10 DE DICIEMBRE
+   ========================================================================== */
+.pdf-final-ticket {
+  position: relative;
+  background: linear-gradient(135deg, #FFFDF7 0%, #FFF4D2 55%, #F9E5AA 100%);
+  border: 2.5px dashed #E52535;
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+
+.pdf-final-ticket-inner {
+  border: 3px double #2E7D32;
+  border-radius: 12px;
+  padding: 18px 22px;
+  background: #FFFDF7;
+  position: relative;
+}
+
+.pdf-final-banner {
+  background: #E52535;
+  color: #FFF8E1;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px solid #99E836;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+
+.pdf-final-body-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+
+.pdf-final-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdf-final-recipient {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #B71C1C;
+}
+
+.pdf-final-date-pill {
+  display: inline-block;
+  background: #2E7D32;
+  color: #FFFFFF;
+  border: 1.5px solid #99E836;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pdf-final-reveal-line {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2C1810;
+  margin-top: 6px;
+}
+
+.pdf-final-reveal-blank {
+  display: inline-block;
+  min-width: 240px;
+  border-bottom: 1.5px dashed #B71C1C;
+  height: 18px;
+  vertical-align: bottom;
+}
+
+/* Sello con el Logo Oficial de Ballet Folclórico Teocalli */
+.pdf-teocalli-seal {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid #99E836;
+  background: #1B5E20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pdf-seal-caption {
+  font-size: 7px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ECFCCB;
+  margin-top: 2px;
+}
+
+.pdf-final-dedication {
+  background: #FAF4E4;
+  border: 1px solid #DEC99A;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.pdf-final-dedication .card-lines {
+  height: 22px;
+}
+
+.pdf-secret-cheatsheet {
+  position: relative;
+  margin-top: 18px;
+  background: #FAF7F0;
+  border: 1.5px dashed #2E7D32;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+}
+
+.pdf-cheatsheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 8px 6px;
+  table-layout: fixed;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   SPINNER & NOTIFICACIONES TOAST
+   ========================================================================== */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--candy-white);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 1.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--candy-white);
+  color: var(--text-title-forest);
+  padding: 0.85rem 1.45rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--grinch-lime);
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(27, 67, 28, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  animation: slideUpToast 0.3s ease-out;
+}
+
+.toast.toast-success {
+  background: #ECFCCB;
+  border-color: var(--grinch-dark);
+  color: var(--text-title-forest);
+}
+
+.toast.toast-error {
+  background: var(--santa-grad);
+  border-color: var(--candy-white);
+  color: var(--candy-white);
+}
+
+@keyframes slideUpToast {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   FOOTER & RESPONSIVIDAD (Móvil, Tablet y Escritorio)
+   ========================================================================== */
+.site-footer {
+  border-top: 2px solid #C8E6C9;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  padding: 1.6rem 0;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.site-footer strong {
+  color: var(--santa-red);
+}
+
+@media (max-width: 1024px) {
+  .dancers-carousel-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-inner {
+    flex-direction: column;
+    padding: 0.9rem 1rem;
+  }
+
+  .header-nav {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .grinch-hand-deco {
+    width: 128px;
+    height: 88px;
+    top: 12%;
+    right: -2%;
+  }
+
+  .dancers-carousel-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dancers-carousel-track.is-static-centered .dancer-card {
+    flex: 1 1 calc(50% - 0.6rem);
+    max-width: 240px;
+  }
+
+  .form-grid-2,
+  .wishlist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lookup-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lookup-submit-btn {
+    width: 100%;
+  }
+
+  .ornament-sphere {
+    width: 44px;
+    height: 44px;
+    font-size: 0.8rem;
+  }
+
+  .ornament-label {
+    font-size: 0.66rem;
+    max-width: 84px;
+  }
+
+  .modal-card {
+    padding: 0 1.25rem 1.35rem;
+  }
+
+  .modal-card::before {
+    margin: 0 -1.25rem;
+  }
+
+  .modal-header {
+    margin: 0 -1.25rem 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .grinch-hand-deco {
+    width: 104px;
+    height: 72px;
+    top: 13%;
+    right: 0;
+  }
+
+  .dancers-carousel-track {
+    grid-template-columns: 1fr;
+  }
+
+  .dancers-carousel-track.is-static-centered .dancer-card {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .carousel-arrow {
+    width: 38px;
+    height: 38px;
+    font-size: 1.4rem;
+  }
+}
