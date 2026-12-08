@@ -23,11 +23,41 @@ import {
 } from "./firebase-config.js?v=5";
 
 /* ==========================================================================
-   CONSTANTES DE CACHÉ, ÁRBOL (10 SLOTS) Y CARRUSEL
+   CONSTANTES DE CACHÉ, MESAS DE LA POSADA, ADMIN, ÁRBOL (10 SLOTS) Y CARRUSEL
    ========================================================================== */
-const CACHE_STORAGE_KEY = "christmas_teocalli_dancers_cache_v5";
+const CACHE_STORAGE_KEY = "christmas_teocalli_dancers_cache_v6";
 const CACHE_TTL_MS = 12 * 60 * 1000; // 12 minutos de vigencia
-const REFRESH_DEBOUNCE_MS = 15 * 1000; // Cooldown de 15s para el botón "Actualizar árbol"
+const REFRESH_DEBOUNCE_MS = 15 * 1000; // Cooldown de 15s para refresco manual
+
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "Teocalli9876543210";
+const ADMIN_SESSION_KEY = "christmas_teocalli_admin_logged_v1";
+
+const POSADA_MESAS = [
+  { id: 1, nombre: "Mesa 1", color: "Verde", cssClass: "mesa-verde" },
+  { id: 2, nombre: "Mesa 2", color: "Azul", cssClass: "mesa-azul" },
+  { id: 3, nombre: "Mesa 3", color: "Rosa", cssClass: "mesa-rosa" },
+  { id: 4, nombre: "Mesa 4", color: "Naranja", cssClass: "mesa-naranja" },
+  { id: 5, nombre: "Mesa 5", color: "Amarillo", cssClass: "mesa-amarillo" },
+  { id: 6, nombre: "Mesa 6", color: "Morado", cssClass: "mesa-morado" }
+];
+
+function getMesaInfo(mesaVal) {
+  const num = Number(mesaVal);
+  if (!Number.isInteger(num)) return null;
+  return POSADA_MESAS.find((m) => m.id === num) || null;
+}
+
+function renderMesaPillHtml(mesaVal, { showPending = false, size = "md" } = {}) {
+  const mesa = getMesaInfo(mesaVal);
+  if (mesa) {
+    return `<span class="mesa-pill mesa-pill-${size} ${mesa.cssClass}"><span class="mesa-dot" aria-hidden="true"></span>${escapeHtml(mesa.nombre)} · ${escapeHtml(mesa.color)}</span>`;
+  }
+  if (showPending) {
+    return `<span class="mesa-pill mesa-pill-${size} mesa-sin-asignar">⏳ Mesa por asignar</span>`;
+  }
+  return "";
+}
 
 const MAX_TREE_SLOTS = 10;
 const SLOT_ROTATION_INTERVALS = [
@@ -60,16 +90,24 @@ let carouselTimer = null;
 let isCarouselHovered = false;
 
 let activeModalDancer = null;
-let currentPhotoBase64 = "";
-let currentKeywordHash = "";
 let lastManualRefreshTime = 0;
+
+let isAdminAuthenticated = false;
+try {
+  isAdminAuthenticated = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+} catch {
+  isAdminAuthenticated = false;
+}
+let adminSearchQuery = "";
+let adminMesaFilter = "all";
 
 /* ==========================================================================
    REFERENCIAS AL DOM
    ========================================================================== */
 const viewIndex = document.getElementById("view-index");
-const viewBailarin = document.getElementById("view-bailarin");
+const viewAdmin = document.getElementById("view-admin");
 const navTreeBtn = document.getElementById("navTreeBtn");
+const navAdminBtn = document.getElementById("navAdminBtn");
 
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -101,129 +139,50 @@ const modalUpdatedAt = document.getElementById("modalUpdatedAt");
 const modalDownloadPdfBtn = document.getElementById("modalDownloadPdfBtn");
 const downloadPdfBtnText = document.getElementById("downloadPdfBtnText");
 const downloadPdfSpinner = document.getElementById("downloadPdfSpinner");
-const modalEditOwnBtn = document.getElementById("modalEditOwnBtn");
 
-// Portal del Bailarín — Acceso
-const phoneLookupForm = document.getElementById("phoneLookupForm");
-const lookupPhone = document.getElementById("lookupPhone");
-const lookupKeyword = document.getElementById("lookupKeyword");
-const toggleKeywordBtn = document.getElementById("toggleKeywordBtn");
-const lookupBtn = document.getElementById("lookupBtn");
-const lookupSpinner = document.getElementById("lookupSpinner");
-
-// Portal del Bailarín — Datos Personales y Género
-const dancerForm = document.getElementById("dancerForm");
-const statusBanner = document.getElementById("statusBanner");
-const photoInput = document.getElementById("photoInput");
-const photoPreview = document.getElementById("photoPreview");
-const avatarPlaceholder = document.getElementById("avatarPlaceholder");
-const removePhotoBtn = document.getElementById("removePhotoBtn");
-const dancerName = document.getElementById("dancerName");
-const dancerPhone = document.getElementById("dancerPhone");
-const generoHombre = document.getElementById("generoHombre");
-const generoMujer = document.getElementById("generoMujer");
-const generoSinEspecificar = document.getElementById("generoSinEspecificar");
-
-// Interruptor Principal "¡Sorpréndeme!"
-const surpriseMeCard = document.getElementById("surpriseMeCard");
-const sorprendemeToggle = document.getElementById("sorprendemeToggle");
-const sorprendemeActiveMsg = document.getElementById("sorprendemeActiveMsg");
-const detailedPreferencesContainer = document.getElementById("detailedPreferencesContainer");
-
-// Permiso de Regalos de Broma / Chuscos
-const bromaSi = document.getElementById("bromaSi");
-const bromaNo = document.getElementById("bromaNo");
-const bromaFieldsGroup = document.getElementById("bromaFieldsGroup");
-const bromaIdeas = document.getElementById("bromaIdeas");
-
-// 1. Comida y Antojos Salados
-const comidaSi = document.getElementById("comidaSi");
-const comidaNo = document.getElementById("comidaNo");
-const comidaFieldsGroup = document.getElementById("comidaFieldsGroup");
-const comidaFavorita = document.getElementById("comidaFavorita");
-const comidaDieta = document.getElementById("comidaDieta");
-
-// 2. Frutas y Frescura
-const frutasFavoritas = document.getElementById("frutasFavoritas");
-const frutasNoCome = document.getElementById("frutasNoCome");
-
-// 3. Bebidas
-const bebidasRefrescos = document.getElementById("bebidasRefrescos");
-const bebidasJugos = document.getElementById("bebidasJugos");
-const bebidasCalientes = document.getElementById("bebidasCalientes");
-
-// 4. Postres y Dulces
-const postresSi = document.getElementById("postresSi");
-const postresNo = document.getElementById("postresNo");
-const postresFieldsGroup = document.getElementById("postresFieldsGroup");
-const postresSabores = document.getElementById("postresSabores");
-const dulcesPreferidos = document.getElementById("dulcesPreferidos");
-
-// 5. Souvenirs y Recuerdos
-const souvenirsSi = document.getElementById("souvenirsSi");
-const souvenirsNo = document.getElementById("souvenirsNo");
-const souvenirsCheckboxesGroup = document.getElementById("souvenirsCheckboxesGroup");
-const souvenirCheckboxes = Array.from(
-  document.querySelectorAll('input[name="souvenirItem"]')
-);
-
-// 6. Gustos Pop, Música y Fandoms
-const popPersonajes = document.getElementById("popPersonajes");
-const popMusica = document.getElementById("popMusica");
-
-// 7. Ropa y Calzado
-const ropaSi = document.getElementById("ropaSi");
-const ropaNo = document.getElementById("ropaNo");
-const tallaRopaGroup = document.getElementById("tallaRopaGroup");
-const tallaPlayera = document.getElementById("tallaPlayera");
-const tallaPantalon = document.getElementById("tallaPantalon");
-
-const zapatosSi = document.getElementById("zapatosSi");
-const zapatosNo = document.getElementById("zapatosNo");
-const tallaZapatosGroup = document.getElementById("tallaZapatosGroup");
-const tallaZapatos = document.getElementById("tallaZapatos");
-
-const coloresFavoritos = document.getElementById("coloresFavoritos");
-const coloresNoUsa = document.getElementById("coloresNoUsa");
-
-// 8. Restricciones, Alergias e Ideas Extra
-const restriccionesAlergias = document.getElementById("restriccionesAlergias");
-const intercambioSugerencias = document.getElementById("intercambioSugerencias");
-
-// Botón Guardar
-const saveDancerBtn = document.getElementById("saveDancerBtn");
-const saveBtnText = document.getElementById("saveBtnText");
-const saveSpinner = document.getElementById("saveSpinner");
+// Panel Administrador — Acceso y Gestión de Mesas
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminUserInput = document.getElementById("adminUser");
+const adminPasswordInput = document.getElementById("adminPassword");
+const toggleAdminPassBtn = document.getElementById("toggleAdminPassBtn");
+const adminHeaderDesc = document.getElementById("adminHeaderDesc");
+const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+const adminDashboard = document.getElementById("adminDashboard");
+const adminRefreshBtn = document.getElementById("adminRefreshBtn");
+const adminMesaSummary = document.getElementById("adminMesaSummary");
+const adminSearchInput = document.getElementById("adminSearchInput");
+const adminClearSearchBtn = document.getElementById("adminClearSearchBtn");
+const adminListCount = document.getElementById("adminListCount");
+const adminDancersList = document.getElementById("adminDancersList");
 
 const toastContainer = document.getElementById("toastContainer");
 
 /* ==========================================================================
-   1. NAVEGACIÓN SPA (#index / #bailarin) SIN RECARGAS DE BASE DE DATOS
+   1. NAVEGACIÓN SPA (#index / #admin) — EDICIÓN PÚBLICA DESHABILITADA
    ========================================================================== */
 function handleRouteChange() {
   const hash = window.location.hash || "#index";
 
   if (hash.startsWith("#bailarin")) {
+    showToast("🔒 El registro y edición de deseos ya está cerrado.", "error");
+    window.location.hash = "#index";
+    return;
+  }
+
+  if (hash.startsWith("#admin")) {
     viewIndex.classList.add("hidden");
-    viewBailarin.classList.remove("hidden");
-    navTreeBtn.classList.remove("active");
+    if (viewAdmin) viewAdmin.classList.remove("hidden");
+    if (navTreeBtn) navTreeBtn.classList.remove("active");
+    if (navAdminBtn) navAdminBtn.classList.add("active");
     stopTreeRotationTimers();
     stopCarouselTimer();
     window.scrollTo({ top: 0, behavior: "smooth" });
-
-    const params = new URLSearchParams(hash.split("?")[1] || "");
-    const prefillPhone = params.get("tel");
-    if (prefillPhone && /^\d{10}$/.test(prefillPhone)) {
-      lookupPhone.value = prefillPhone;
-      lookupKeyword.value = "";
-      dancerForm.classList.add("hidden");
-      showToast("Ingresa tu palabra clave para editar tu esfera 🔒", "success");
-      setTimeout(() => lookupKeyword.focus(), 150);
-    }
+    syncAdminViewUI();
   } else {
-    viewBailarin.classList.add("hidden");
+    if (viewAdmin) viewAdmin.classList.add("hidden");
     viewIndex.classList.remove("hidden");
-    navTreeBtn.classList.add("active");
+    if (navTreeBtn) navTreeBtn.classList.add("active");
+    if (navAdminBtn) navAdminBtn.classList.remove("active");
     if (allDancers.length > MAX_TREE_SLOTS) {
       startTreeRotationTimers();
     }
@@ -384,18 +343,39 @@ function populateOrnamentSlotDOM(slotIndex, dancer, colorVariantIndex = slotInde
   const colorClass = ORNAMENT_COLOR_CLASSES[colorVariantIndex % ORNAMENT_COLOR_CLASSES.length];
   btn.classList.add(colorClass);
 
-  btn.setAttribute("aria-label", `Ver deseos de ${dancer.nombre}`);
+  const mesa = getMesaInfo(dancer.mesaPosada);
+  btn.setAttribute(
+    "aria-label",
+    mesa
+      ? `Ver deseos de ${dancer.nombre} (${mesa.nombre} - ${mesa.color})`
+      : `Ver deseos de ${dancer.nombre}`
+  );
 
   const sphereHtml = dancer.fotoUrl
     ? `<img src="${dancer.fotoUrl}" alt="${escapeHtml(dancer.nombre)}" />`
     : `<span>${escapeHtml(getInitials(dancer.nombre))}</span>`;
 
+  const mesaDotHtml = mesa
+    ? `<span class="ornament-mesa-dot ${mesa.cssClass}" title="${escapeHtml(mesa.nombre)} · ${escapeHtml(mesa.color)}" aria-hidden="true"></span>`
+    : "";
+
   btn.innerHTML = `
     <div class="ornament-sphere">${sphereHtml}</div>
-    <span class="ornament-label">${escapeHtml(getFirstName(dancer.nombre))}</span>
+    <span class="ornament-label">${mesaDotHtml}${escapeHtml(getFirstName(dancer.nombre))}</span>
   `;
 
   applySearchHighlightToSlot(slotIndex);
+}
+
+function dancerMatchesQuery(dancer, query) {
+  if (!query) return true;
+  if ((dancer.nombre || "").toLowerCase().includes(query)) return true;
+  const mesa = getMesaInfo(dancer.mesaPosada);
+  if (mesa) {
+    const mesaText = `${mesa.nombre} ${mesa.color}`.toLowerCase();
+    if (mesaText.includes(query)) return true;
+  }
+  return false;
 }
 
 function applySearchHighlightToSlot(slotIndex) {
@@ -409,7 +389,7 @@ function applySearchHighlightToSlot(slotIndex) {
     return;
   }
 
-  const matches = (dancer.nombre || "").toLowerCase().includes(query);
+  const matches = dancerMatchesQuery(dancer, query);
   btn.classList.toggle("is-highlighted", matches);
   btn.classList.toggle("is-dimmed", !matches);
 }
@@ -539,9 +519,7 @@ function applyFilterAndRenderAll({ resetTreeSlots = false } = {}) {
     initializeTreeSlots();
   } else {
     if (query) {
-      const matches = allDancers.filter((d) =>
-        (d.nombre || "").toLowerCase().includes(query)
-      );
+      const matches = allDancers.filter((d) => dancerMatchesQuery(d, query));
       matches.slice(0, MAX_TREE_SLOTS).forEach((matchDancer, idx) => {
         const alreadyInTree = slotAssignments.some(
           (s) => s && (s.id || s.telefono) === (matchDancer.id || matchDancer.telefono)
@@ -557,12 +535,16 @@ function applyFilterAndRenderAll({ resetTreeSlots = false } = {}) {
   }
 
   filteredDancers = query
-    ? allDancers.filter((d) => (d.nombre || "").toLowerCase().includes(query))
+    ? allDancers.filter((d) => dancerMatchesQuery(d, query))
     : [...allDancers];
 
   carouselCurrentPage = 0;
   renderCarouselPage();
   startCarouselTimer();
+
+  if (isAdminAuthenticated) {
+    renderAdminPanel();
+  }
 }
 
 function getTotalCarouselPages() {
@@ -643,16 +625,12 @@ function renderCarouselPage() {
       <div class="empty-tree-state">
         <h3>${hasQuery
         ? "No encontramos a ese bailarín 🎄"
-        : "El árbol está esperando su primera esfera 🎄"
+        : "No hay bailarines cargados en el árbol 🎄"
       }</h3>
         <p>${hasQuery
         ? "Intenta buscar con otro nombre o limpia el buscador para ver a todos."
-        : "¡Sé el primero en registrar tus gustos y deseos para el intercambio navideño!"
+        : "Espera unos segundos mientras se cargan las esferas del intercambio."
       }</p>
-        ${hasQuery
-        ? ""
-        : '<a href="#bailarin" class="btn btn-primary">✨ Registrar mis deseos</a>'
-      }
       </div>
     `;
     return;
@@ -679,11 +657,13 @@ function renderCarouselPage() {
       : `<span>${escapeHtml(getInitials(dancer.nombre))}</span>`;
 
     const { preview, badgesHtml } = getCardSummaryAndBadges(dancer);
+    const mesaPillHtml = renderMesaPillHtml(dancer.mesaPosada, { size: "sm" });
 
     card.innerHTML = `
       <div class="card-avatar">${avatarHtml}</div>
       <div class="card-info">
         <div class="card-name">${escapeHtml(dancer.nombre)}</div>
+        ${mesaPillHtml ? `<div class="card-mesa-row">${mesaPillHtml}</div>` : ""}
         <div class="card-preview">${escapeHtml(preview)}</div>
         <div class="card-tags">${badgesHtml}</div>
       </div>
@@ -820,12 +800,14 @@ function openWishlistModal(dancer) {
     modalAvatarInitials.classList.remove("hidden");
   }
 
-  // Subtags de Género y Permiso de Regalo de Broma en la cabecera del Modal
+  // Subtags de Mesa en la Posada, Género y Permiso de Regalo de Broma en la cabecera del Modal
   const generoLabel = getGenderDisplay(dancer.genero);
   const aceptaBroma = Boolean(dancer.regaloBroma?.aceptaBroma);
   const ideasBromaVal = dancer.regaloBroma?.ideasBroma || "";
+  const mesaInfo = getMesaInfo(dancer.mesaPosada);
 
   modalHeaderSubtags.innerHTML = `
+    ${renderMesaPillHtml(dancer.mesaPosada, { showPending: true, size: "md" })}
     <span class="modal-subtag">${escapeHtml(generoLabel)}</span>
     ${aceptaBroma
       ? `<span class="modal-subtag subtag-joke">🤡 Acepta regalo de broma / chusco</span>`
@@ -834,6 +816,32 @@ function openWishlistModal(dancer) {
   `;
 
   modalUpdatedAt.textContent = formatTimestamp(dancer.updatedAt);
+
+  const mesaBannerHtml = mesaInfo
+    ? `
+      <div class="modal-mesa-banner ${mesaInfo.cssClass}">
+        <div class="modal-mesa-banner-left">
+          <span class="modal-mesa-icon" aria-hidden="true">🍽️</span>
+          <div>
+            <span class="modal-mesa-eyebrow">Posada Teocalli · Lugar asignado</span>
+            <strong class="modal-mesa-title">${escapeHtml(mesaInfo.nombre)} · Color ${escapeHtml(mesaInfo.color)}</strong>
+          </div>
+        </div>
+        <span class="modal-mesa-number-badge">${mesaInfo.id}</span>
+      </div>
+    `
+    : `
+      <div class="modal-mesa-banner mesa-sin-asignar">
+        <div class="modal-mesa-banner-left">
+          <span class="modal-mesa-icon" aria-hidden="true">🍽️</span>
+          <div>
+            <span class="modal-mesa-eyebrow">Posada Teocalli</span>
+            <strong class="modal-mesa-title">Mesa aún por asignar</strong>
+          </div>
+        </div>
+        <span class="modal-mesa-number-badge">?</span>
+      </div>
+    `;
 
   const bromaSectionHtml = `
     <div class="wishlist-section">
@@ -857,6 +865,7 @@ function openWishlistModal(dancer) {
   // Caso A: El bailarín seleccionó "¡Sorpréndeme! 🎁"
   if (dancer.sorprendeme) {
     modalDynamicBody.innerHTML = `
+      ${mesaBannerHtml}
       <div class="modal-surprise-hero">
         <span class="modal-surprise-icon">💚🎄🎁</span>
         <p class="modal-surprise-quote">
@@ -934,6 +943,8 @@ function openWishlistModal(dancer) {
       }</p>`;
 
   modalDynamicBody.innerHTML = `
+    ${mesaBannerHtml}
+
     <!-- Ideas Especiales & Restricciones Destacadas -->
     <div class="wishlist-section">
       <h3 class="wishlist-heading">
@@ -1103,15 +1114,6 @@ window.addEventListener("keydown", (e) => {
     closeWishlistModal();
   }
 });
-
-if (modalEditOwnBtn) {
-  modalEditOwnBtn.addEventListener("click", () => {
-    if (!activeModalDancer) return;
-    const tel = activeModalDancer.telefono || activeModalDancer.id;
-    closeWishlistModal();
-    window.location.hash = `#bailarin?tel=${encodeURIComponent(tel)}`;
-  });
-}
 
 /* ==========================================================================
    6.1 GENERACIÓN DE TARJETAS DE REGALO IMPRIMIBLES EN PDF (html2pdf.js)
@@ -1531,535 +1533,334 @@ if (modalDownloadPdfBtn) {
 }
 
 /* ==========================================================================
-   7. REACTIVIDAD DEL FORMULARIO ("¡SORPRÉNDEME!" + TODOS LOS TOGGLES "SÍ ACEPTO / NO POR AHORA")
+   7. PANEL ADMINISTRADOR: ACCESO ÚNICO Y ASIGNACIÓN DE MESAS DE LA POSADA
    ========================================================================== */
-function syncSurpriseMeUI() {
-  const isSurprise = sorprendemeToggle.checked;
-  surpriseMeCard.classList.toggle("is-active", isSurprise);
-  sorprendemeActiveMsg.classList.toggle("hidden", !isSurprise);
-  detailedPreferencesContainer.classList.toggle("hidden", isSurprise);
+function syncAdminViewUI() {
+  if (!adminLoginForm || !adminDashboard) return;
+
+  if (isAdminAuthenticated) {
+    adminLoginForm.classList.add("hidden");
+    adminDashboard.classList.remove("hidden");
+    if (adminLogoutBtn) adminLogoutBtn.classList.remove("hidden");
+    if (adminHeaderDesc) {
+      adminHeaderDesc.textContent =
+        "Selecciona el número de mesa de la posada para cada bailarín. Los cambios se guardan al instante y se muestran en el perfil público.";
+    }
+    renderAdminPanel();
+  } else {
+    adminLoginForm.classList.remove("hidden");
+    adminDashboard.classList.add("hidden");
+    if (adminLogoutBtn) adminLogoutBtn.classList.add("hidden");
+    if (adminHeaderDesc) {
+      adminHeaderDesc.textContent =
+        "Inicia sesión con el usuario administrador para consultar la lista completa de bailarines y asignar su mesa para la posada.";
+    }
+    if (adminUserInput) {
+      setTimeout(() => adminUserInput.focus(), 100);
+    }
+  }
 }
 
-sorprendemeToggle.addEventListener("change", syncSurpriseMeUI);
-
-// Toggle Regalos de Broma ("Sí acepto" muestra el campo de broma, "No por ahora" lo oculta)
-document.querySelectorAll('input[name="aceptaBroma"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    const show = bromaSi.checked;
-    bromaFieldsGroup.classList.toggle("hidden", !show);
-    if (show) bromaIdeas.focus();
+if (toggleAdminPassBtn && adminPasswordInput) {
+  toggleAdminPassBtn.addEventListener("click", () => {
+    const isPass = adminPasswordInput.type === "password";
+    adminPasswordInput.type = isPass ? "text" : "password";
+    toggleAdminPassBtn.textContent = isPass ? "🙈" : "👁️";
   });
-});
-
-// Toggle 1. Comida ("Sí acepto" muestra platillos y dieta, "No por ahora" los oculta)
-document.querySelectorAll('input[name="aceptaComida"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    comidaFieldsGroup.classList.toggle("hidden", !comidaSi.checked);
-  });
-});
-
-// Toggle 4. Postres y Dulces ("Sí acepto" muestra sabores y dulces, "No por ahora" los oculta)
-document.querySelectorAll('input[name="aceptaPostres"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    postresFieldsGroup.classList.toggle("hidden", !postresSi.checked);
-  });
-});
-
-// Toggle 5. Souvenirs ("Sí acepto" muestra las casillas de souvenirs, "No por ahora" las oculta)
-document.querySelectorAll('input[name="aceptaSouvenirs"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    souvenirsCheckboxesGroup.classList.toggle("hidden", !souvenirsSi.checked);
-  });
-});
-
-// Toggle 7. Ropa ("Sí acepto" muestra tallas de playera/pantalón, "No por ahora" las oculta)
-document.querySelectorAll('input[name="aceptaRopa"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    const show = ropaSi.checked;
-    tallaRopaGroup.classList.toggle("hidden", !show);
-    if (show) tallaPlayera.focus();
-  });
-});
-
-// Toggle 7. Calzado ("Sí acepto" muestra talla de calzado, "No por ahora" la oculta)
-document.querySelectorAll('input[name="aceptaZapatos"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    const show = zapatosSi.checked;
-    tallaZapatosGroup.classList.toggle("hidden", !show);
-    if (show) tallaZapatos.focus();
-  });
-});
-
-/* ==========================================================================
-   8. PORTAL DEL BAILARÍN: ACCESO CON CELULAR + PALABRA CLAVE (1 LECTURA)
-   ========================================================================== */
-lookupPhone.addEventListener("input", (e) => {
-  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
-  if (dancerPhone.value && e.target.value !== dancerPhone.value) {
-    dancerForm.classList.add("hidden");
-    currentKeywordHash = "";
-  }
-});
-
-lookupKeyword.addEventListener("input", () => {
-  lookupKeyword.classList.remove("input-error");
-});
-
-toggleKeywordBtn.addEventListener("click", () => {
-  const isPass = lookupKeyword.type === "password";
-  lookupKeyword.type = isPass ? "text" : "password";
-  toggleKeywordBtn.textContent = isPass ? "🙈" : "👁️";
-});
-
-async function hashKeyword(rawKeyword) {
-  const normalized = rawKeyword.trim().toLowerCase();
-  if (window.crypto?.subtle) {
-    const msgBuffer = new TextEncoder().encode(`teocalli_${normalized}`);
-    const hashBuffer = await window.crypto.subtle.digest("SHA-256", msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
-  return btoa(unescape(encodeURIComponent(`teocalli_${normalized}`)));
 }
 
-phoneLookupForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const cleanPhone = lookupPhone.value.replace(/\D/g, "");
-  const rawKeyword = lookupKeyword.value.trim();
+if (adminUserInput) {
+  adminUserInput.addEventListener("input", () => {
+    adminUserInput.classList.remove("input-error");
+  });
+}
 
-  if (cleanPhone.length !== 10) {
-    showToast("Ingresa un número de celular válido de 10 dígitos", "error");
-    lookupPhone.focus();
-    return;
-  }
+if (adminPasswordInput) {
+  adminPasswordInput.addEventListener("input", () => {
+    adminPasswordInput.classList.remove("input-error");
+  });
+}
 
-  if (rawKeyword.length < 3) {
-    showToast("Ingresa una palabra clave de al menos 3 caracteres", "error");
-    lookupKeyword.classList.add("input-error");
-    lookupKeyword.focus();
-    return;
-  }
+if (adminLoginForm) {
+  adminLoginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const userVal = (adminUserInput?.value || "").trim().toLowerCase();
+    const passVal = adminPasswordInput?.value || "";
 
-  await lookupDancerByPhoneAndKeyword(cleanPhone, rawKeyword);
-});
-
-async function lookupDancerByPhoneAndKeyword(phone, rawKeyword) {
-  setButtonLoading(lookupBtn, lookupSpinner, true);
-  lookupKeyword.classList.remove("input-error");
-
-  try {
-    const inputHash = await hashKeyword(rawKeyword);
-    let existingData = null;
-
-    if (!isPlaceholderConfig) {
-      const docRef = doc(db, BAILARINES_COLLECTION, phone);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        existingData = docSnap.data();
+    if (userVal === ADMIN_USER && passVal === ADMIN_PASS) {
+      isAdminAuthenticated = true;
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      } catch { }
+      if (adminPasswordInput) adminPasswordInput.value = "";
+      syncAdminViewUI();
+      showToast("🔓 Sesión de administrador iniciada", "success");
+    } else {
+      if (adminUserInput) adminUserInput.classList.add("input-error");
+      if (adminPasswordInput) {
+        adminPasswordInput.classList.add("input-error");
+        adminPasswordInput.focus();
       }
-    } else {
-      existingData = allDancers.find((d) => d.id === phone || d.telefono === phone) || null;
+      showToast("❌ Usuario o contraseña de administrador incorrectos", "error");
     }
-
-    if (existingData && existingData.claveHash && existingData.claveHash !== inputHash) {
-      dancerForm.classList.add("hidden");
-      lookupKeyword.classList.add("input-error");
-      lookupKeyword.focus();
-      showToast("❌ Palabra clave incorrecta para este número de celular", "error");
-      return;
-    }
-
-    currentKeywordHash = inputHash;
-    populateDancerForm(phone, existingData);
-  } catch (error) {
-    console.error("Error al consultar el documento del bailarín:", error);
-    showToast("Error al verificar tus datos. Revisa tu conexión.", "error");
-  } finally {
-    setButtonLoading(lookupBtn, lookupSpinner, false);
-  }
-}
-
-function populateDancerForm(phone, data) {
-  dancerForm.classList.remove("hidden");
-  dancerPhone.value = phone;
-
-  if (data) {
-    const hadKey = Boolean(data.claveHash);
-    statusBanner.className = "status-banner status-existing";
-    statusBanner.innerHTML = hadKey
-      ? `🔓 <span>¡Acceso correcto, <strong>${escapeHtml(
-        data.nombre || "Bailarín"
-      )}</strong>! Ya puedes editar y actualizar tus deseos.</span>`
-      : `🔐 <span>¡Hola, <strong>${escapeHtml(
-        data.nombre || "Bailarín"
-      )}</strong>! Al guardar, tu nueva palabra clave quedará activada para proteger tu esfera.</span>`;
-    saveBtnText.textContent = "Actualizar mi Esfera";
-
-    dancerName.value = data.nombre || "";
-    currentPhotoBase64 = data.fotoUrl || "";
-    updatePhotoPreviewUI(currentPhotoBase64);
-
-    // Género
-    const savedGenero = data.genero || "Sin especificar";
-    generoHombre.checked = savedGenero === "Hombre";
-    generoMujer.checked = savedGenero === "Mujer";
-    generoSinEspecificar.checked = savedGenero !== "Hombre" && savedGenero !== "Mujer";
-
-    // Interruptor "¡Sorpréndeme!"
-    sorprendemeToggle.checked = Boolean(data.sorprendeme);
-    syncSurpriseMeUI();
-
-    // Regalos de Broma / Chuscos
-    const aceptaBroma = Boolean(data.regaloBroma?.aceptaBroma);
-    bromaSi.checked = aceptaBroma;
-    bromaNo.checked = !aceptaBroma;
-    bromaIdeas.value = data.regaloBroma?.ideasBroma || "";
-    bromaFieldsGroup.classList.toggle("hidden", !aceptaBroma);
-
-    // 1. Comida
-    const aceptaComida =
-      data.comida?.aceptaComida !== undefined ? Boolean(data.comida.aceptaComida) : true;
-    comidaSi.checked = aceptaComida;
-    comidaNo.checked = !aceptaComida;
-    comidaFavorita.value = data.comida?.favorita || data.gustos?.botanas || "";
-    comidaDieta.value = data.comida?.dieta || "";
-    comidaFieldsGroup.classList.toggle("hidden", !aceptaComida);
-
-    // 2. Frutas
-    frutasFavoritas.value = data.frutas?.favoritas || "";
-    frutasNoCome.value = data.frutas?.noCome || "";
-
-    // 3. Bebidas
-    bebidasRefrescos.value = data.bebidas?.refrescos || "";
-    bebidasJugos.value = data.bebidas?.jugosAguas || "";
-    bebidasCalientes.value = data.bebidas?.calientes || "";
-
-    // 4. Postres y Dulces
-    const aceptaPostres =
-      data.postresDulces?.aceptaPostres !== undefined
-        ? Boolean(data.postresDulces.aceptaPostres)
-        : true;
-    postresSi.checked = aceptaPostres;
-    postresNo.checked = !aceptaPostres;
-    postresSabores.value = data.postresDulces?.sabores || "";
-    dulcesPreferidos.value =
-      data.postresDulces?.dulces ||
-      [data.gustos?.dulces, data.gustos?.picoso].filter(Boolean).join(", ") ||
-      "";
-    postresFieldsGroup.classList.toggle("hidden", !aceptaPostres);
-
-    // 5. Souvenirs
-    const aceptaSouvenirs =
-      data.souvenirs?.aceptaSouvenirs !== undefined
-        ? Boolean(data.souvenirs.aceptaSouvenirs)
-        : true;
-    souvenirsSi.checked = aceptaSouvenirs;
-    souvenirsNo.checked = !aceptaSouvenirs;
-    souvenirsCheckboxesGroup.classList.toggle("hidden", !aceptaSouvenirs);
-
-    const savedSouvenirs = Array.isArray(data.souvenirs?.opciones) ? data.souvenirs.opciones : [];
-    souvenirCheckboxes.forEach((cb) => {
-      cb.checked = savedSouvenirs.includes(cb.value);
-    });
-
-    // 6. Gustos Pop y Música
-    popPersonajes.value = data.gustosPop?.personajesSeries || "";
-    popMusica.value = data.gustosPop?.musicaArtistas || "";
-
-    // 7. Ropa y Calzado
-    const ropaObj = data.ropaCalzado || data.intercambio || {};
-    const aceptaRopa = Boolean(ropaObj.aceptaRopa);
-    ropaSi.checked = aceptaRopa;
-    ropaNo.checked = !aceptaRopa;
-    tallaPlayera.value = ropaObj.tallaPlayera || ropaObj.tallaRopa || "";
-    tallaPantalon.value = ropaObj.tallaPantalon || "";
-    tallaRopaGroup.classList.toggle("hidden", !aceptaRopa);
-
-    const aceptaCalzado = Boolean(
-      ropaObj.aceptaCalzado !== undefined ? ropaObj.aceptaCalzado : ropaObj.aceptaZapatos
-    );
-    zapatosSi.checked = aceptaCalzado;
-    zapatosNo.checked = !aceptaCalzado;
-    tallaZapatos.value = ropaObj.tallaCalzado || ropaObj.tallaZapatos || "";
-    tallaZapatosGroup.classList.toggle("hidden", !aceptaCalzado);
-
-    coloresFavoritos.value = ropaObj.coloresFavoritos || ropaObj.colores || "";
-    coloresNoUsa.value = ropaObj.coloresNoUsa || "";
-
-    // 8. Restricciones e Ideas Extra
-    restriccionesAlergias.value =
-      data.restricciones?.alergiasNoRecibir || data.gustos?.alergias || "";
-    intercambioSugerencias.value =
-      data.restricciones?.ideasExtra || data.intercambio?.sugerencias || "";
-  } else {
-    statusBanner.className = "status-banner status-new";
-    statusBanner.innerHTML = `✨ <span>Nuevo registro para el número <strong>${escapeHtml(
-      phone
-    )}</strong>. Tu palabra clave quedará guardada para proteger tu esfera.</span>`;
-    saveBtnText.textContent = "Guardar mi Esfera en el Árbol";
-
-    dancerName.value = "";
-    currentPhotoBase64 = "";
-    updatePhotoPreviewUI("");
-
-    generoSinEspecificar.checked = true;
-
-    sorprendemeToggle.checked = false;
-    syncSurpriseMeUI();
-
-    bromaNo.checked = true;
-    bromaIdeas.value = "";
-    bromaFieldsGroup.classList.add("hidden");
-
-    comidaSi.checked = true;
-    comidaFavorita.value = "";
-    comidaDieta.value = "";
-    comidaFieldsGroup.classList.remove("hidden");
-
-    frutasFavoritas.value = "";
-    frutasNoCome.value = "";
-
-    bebidasRefrescos.value = "";
-    bebidasJugos.value = "";
-    bebidasCalientes.value = "";
-
-    postresSi.checked = true;
-    postresSabores.value = "";
-    dulcesPreferidos.value = "";
-    postresFieldsGroup.classList.remove("hidden");
-
-    souvenirsSi.checked = true;
-    souvenirsCheckboxesGroup.classList.remove("hidden");
-    souvenirCheckboxes.forEach((cb) => {
-      cb.checked = false;
-    });
-
-    popPersonajes.value = "";
-    popMusica.value = "";
-
-    ropaNo.checked = true;
-    tallaPlayera.value = "";
-    tallaPantalon.value = "";
-    tallaRopaGroup.classList.add("hidden");
-
-    zapatosNo.checked = true;
-    tallaZapatos.value = "";
-    tallaZapatosGroup.classList.add("hidden");
-
-    coloresFavoritos.value = "";
-    coloresNoUsa.value = "";
-
-    restriccionesAlergias.value = "";
-    intercambioSugerencias.value = "";
-  }
-
-  dancerForm.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-/* ==========================================================================
-   9. COMPRESIÓN DE FOTO EN CLIENTE (Canvas -> WebP / JPEG Base64 Ligero)
-   ========================================================================== */
-photoInput.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    showToast("Selecciona un archivo de imagen válido", "error");
-    return;
-  }
-
-  try {
-    const compressedDataUrl = await compressImageToBase64(file, 320, 0.78);
-    currentPhotoBase64 = compressedDataUrl;
-    updatePhotoPreviewUI(currentPhotoBase64);
-  } catch (err) {
-    console.error("Error procesando imagen:", err);
-    showToast("No se pudo procesar la foto", "error");
-  }
-});
-
-removePhotoBtn.addEventListener("click", () => {
-  currentPhotoBase64 = "";
-  photoInput.value = "";
-  updatePhotoPreviewUI("");
-});
-
-function updatePhotoPreviewUI(base64Url) {
-  if (base64Url) {
-    photoPreview.src = base64Url;
-    photoPreview.classList.remove("hidden");
-    avatarPlaceholder.classList.add("hidden");
-    removePhotoBtn.classList.remove("hidden");
-  } else {
-    photoPreview.src = "";
-    photoPreview.classList.add("hidden");
-    avatarPlaceholder.classList.remove("hidden");
-    removePhotoBtn.classList.add("hidden");
-  }
-}
-
-function compressImageToBase64(file, maxSize = 320, quality = 0.78) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-
-        canvas.width = maxSize;
-        canvas.height = maxSize;
-
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxSize, maxSize);
-
-        let dataUrl = canvas.toDataURL("image/webp", quality);
-        if (!dataUrl.startsWith("data:image/webp")) {
-          dataUrl = canvas.toDataURL("image/jpeg", quality);
-        }
-        resolve(dataUrl);
-      };
-      img.onerror = reject;
-      img.src = event.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
   });
 }
 
-/* ==========================================================================
-   10. GUARDADO DEL NUEVO ESQUEMA EN FIRESTORE (1 SOLA ESCRITURA + CACHÉ)
-   ========================================================================== */
-dancerForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
+if (adminLogoutBtn) {
+  adminLogoutBtn.addEventListener("click", () => {
+    isAdminAuthenticated = false;
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch { }
+    if (adminUserInput) adminUserInput.value = "";
+    if (adminPasswordInput) adminPasswordInput.value = "";
+    syncAdminViewUI();
+    showToast("Sesión de administrador cerrada", "success");
+  });
+}
 
-  const phone = dancerPhone.value.trim();
-  const nombre = dancerName.value.trim();
+if (adminRefreshBtn) {
+  adminRefreshBtn.addEventListener("click", async () => {
+    adminRefreshBtn.disabled = true;
+    invalidateDancersCache();
+    await fetchDancersOneTime({ forceRefresh: true, showFeedback: true });
+    adminRefreshBtn.disabled = false;
+  });
+}
 
-  if (!phone || phone.length !== 10) {
-    showToast("Primero valida tu número de celular de 10 dígitos", "error");
-    return;
-  }
-
-  if (!nombre) {
-    showToast("Por favor escribe tu nombre completo", "error");
-    dancerName.focus();
-    return;
-  }
-
-  if (!currentKeywordHash) {
-    const rawKeyword = lookupKeyword.value.trim();
-    if (rawKeyword.length < 3) {
-      showToast("Ingresa tu palabra clave antes de guardar", "error");
-      lookupKeyword.focus();
-      return;
+if (adminSearchInput) {
+  adminSearchInput.addEventListener("input", (e) => {
+    adminSearchQuery = e.target.value;
+    if (adminClearSearchBtn) {
+      adminClearSearchBtn.classList.toggle("hidden", !adminSearchQuery);
     }
-    currentKeywordHash = await hashKeyword(rawKeyword);
+    renderAdminDancersList();
+  });
+}
+
+if (adminClearSearchBtn) {
+  adminClearSearchBtn.addEventListener("click", () => {
+    if (adminSearchInput) adminSearchInput.value = "";
+    adminSearchQuery = "";
+    adminClearSearchBtn.classList.add("hidden");
+    renderAdminDancersList();
+    if (adminSearchInput) adminSearchInput.focus();
+  });
+}
+
+function renderAdminPanel() {
+  if (!isAdminAuthenticated || !adminMesaSummary || !adminDancersList) return;
+  renderAdminMesaSummary();
+  renderAdminDancersList();
+}
+
+function renderAdminMesaSummary() {
+  if (!adminMesaSummary) return;
+
+  const counts = { all: allDancers.length, unassigned: 0 };
+  POSADA_MESAS.forEach((m) => {
+    counts[m.id] = 0;
+  });
+
+  allDancers.forEach((d) => {
+    const mesa = getMesaInfo(d.mesaPosada);
+    if (mesa) {
+      counts[mesa.id]++;
+    } else {
+      counts.unassigned++;
+    }
+  });
+
+  const pillsHtml = [
+    `
+      <button type="button" class="admin-filter-pill ${adminMesaFilter === "all" ? "is-active" : ""}" data-filter="all">
+        Todos <span class="admin-filter-count">${counts.all}</span>
+      </button>
+    `,
+    ...POSADA_MESAS.map((m) => `
+      <button type="button" class="admin-filter-pill ${m.cssClass} ${adminMesaFilter === m.id ? "is-active" : ""}" data-filter="${m.id}">
+        <span class="mesa-dot" aria-hidden="true"></span>
+        ${escapeHtml(m.nombre)} (${escapeHtml(m.color)})
+        <span class="admin-filter-count">${counts[m.id]}</span>
+      </button>
+    `),
+    `
+      <button type="button" class="admin-filter-pill mesa-sin-asignar ${adminMesaFilter === "unassigned" ? "is-active" : ""}" data-filter="unassigned">
+        Sin asignar <span class="admin-filter-count">${counts.unassigned}</span>
+      </button>
+    `
+  ];
+
+  adminMesaSummary.innerHTML = pillsHtml.join("");
+
+  adminMesaSummary.querySelectorAll(".admin-filter-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.filter;
+      const nextFilter = val === "all" || val === "unassigned" ? val : Number(val);
+      adminMesaFilter = adminMesaFilter === nextFilter ? "all" : nextFilter;
+      renderAdminPanel();
+    });
+  });
+}
+
+function renderAdminDancersList() {
+  if (!adminDancersList) return;
+
+  const query = adminSearchQuery.trim().toLowerCase();
+
+  const list = allDancers.filter((d) => {
+    if (query && !(d.nombre || "").toLowerCase().includes(query)) {
+      return false;
+    }
+    const mesa = getMesaInfo(d.mesaPosada);
+    if (adminMesaFilter === "unassigned") return !mesa;
+    if (typeof adminMesaFilter === "number") return mesa?.id === adminMesaFilter;
+    return true;
+  });
+
+  if (adminListCount) {
+    adminListCount.textContent =
+      list.length === 1 ? "1 bailarín" : `${list.length} bailarines`;
   }
 
-  const selectedGenero = generoHombre.checked
-    ? "Hombre"
-    : generoMujer.checked
-      ? "Mujer"
-      : "Sin especificar";
+  if (list.length === 0) {
+    adminDancersList.innerHTML = `
+      <div class="admin-empty-state">
+        No se encontraron bailarines con ese filtro.
+      </div>
+    `;
+    return;
+  }
 
-  const isSurpriseMe = sorprendemeToggle.checked;
-  const selectedSouvenirs = souvenirCheckboxes
-    .filter((cb) => cb.checked)
-    .map((cb) => cb.value);
+  adminDancersList.innerHTML = "";
 
-  const nowIso = new Date().toISOString();
+  list.forEach((dancer) => {
+    const dancerId = dancer.id || dancer.telefono;
+    const currentMesa = getMesaInfo(dancer.mesaPosada);
+    const currentMesaId = currentMesa ? currentMesa.id : "";
 
-  const payload = {
-    nombre,
-    telefono: phone,
-    genero: selectedGenero,
-    claveHash: currentKeywordHash,
-    fotoUrl: currentPhotoBase64 || "",
-    sorprendeme: isSurpriseMe,
-    regaloBroma: {
-      aceptaBroma: bromaSi.checked,
-      ideasBroma: bromaSi.checked ? bromaIdeas.value.trim() : ""
-    },
-    comida: {
-      aceptaComida: comidaSi.checked,
-      favorita: comidaSi.checked ? comidaFavorita.value.trim() : "",
-      dieta: comidaSi.checked ? comidaDieta.value.trim() : ""
-    },
-    frutas: {
-      favoritas: frutasFavoritas.value.trim(),
-      noCome: frutasNoCome.value.trim()
-    },
-    bebidas: {
-      refrescos: bebidasRefrescos.value.trim(),
-      jugosAguas: bebidasJugos.value.trim(),
-      calientes: bebidasCalientes.value.trim()
-    },
-    postresDulces: {
-      aceptaPostres: postresSi.checked,
-      sabores: postresSi.checked ? postresSabores.value.trim() : "",
-      dulces: postresSi.checked ? dulcesPreferidos.value.trim() : ""
-    },
-    souvenirs: {
-      aceptaSouvenirs: souvenirsSi.checked,
-      opciones: souvenirsSi.checked ? selectedSouvenirs : []
-    },
-    gustosPop: {
-      personajesSeries: popPersonajes.value.trim(),
-      musicaArtistas: popMusica.value.trim()
-    },
-    ropaCalzado: {
-      aceptaRopa: ropaSi.checked,
-      tallaPlayera: ropaSi.checked ? tallaPlayera.value.trim() : "",
-      tallaPantalon: ropaSi.checked ? tallaPantalon.value.trim() : "",
-      aceptaCalzado: zapatosSi.checked,
-      tallaCalzado: zapatosSi.checked ? tallaZapatos.value.trim() : "",
-      coloresFavoritos: coloresFavoritos.value.trim(),
-      coloresNoUsa: coloresNoUsa.value.trim()
-    },
-    restricciones: {
-      alergiasNoRecibir: restriccionesAlergias.value.trim(),
-      ideasExtra: intercambioSugerencias.value.trim()
-    },
-    updatedAt: nowIso
-  };
+    const row = document.createElement("div");
+    row.className = "admin-dancer-row";
+    row.dataset.dancerId = dancerId;
 
-  setButtonLoading(saveDancerBtn, saveSpinner, true);
+    const avatarHtml = dancer.fotoUrl
+      ? `<img src="${dancer.fotoUrl}" alt="${escapeHtml(dancer.nombre)}" />`
+      : `<span>${escapeHtml(getInitials(dancer.nombre))}</span>`;
+
+    const quickButtonsHtml = POSADA_MESAS.map((m) => `
+      <button
+        type="button"
+        class="admin-mesa-btn ${m.cssClass} ${currentMesaId === m.id ? "is-selected" : ""}"
+        data-mesa="${m.id}"
+        title="${escapeHtml(m.nombre)} (${escapeHtml(m.color)})"
+        aria-label="Asignar ${escapeHtml(m.nombre)} ${escapeHtml(m.color)} a ${escapeHtml(dancer.nombre)}"
+        aria-pressed="${currentMesaId === m.id ? "true" : "false"}"
+      >
+        ${m.id}
+      </button>
+    `).join("");
+
+    const selectOptionsHtml = [
+      `<option value="" ${!currentMesa ? "selected" : ""}>Sin asignar</option>`,
+      ...POSADA_MESAS.map(
+        (m) =>
+          `<option value="${m.id}" ${currentMesaId === m.id ? "selected" : ""}>${escapeHtml(m.nombre)} — ${escapeHtml(m.color)}</option>`
+      )
+    ].join("");
+
+    row.innerHTML = `
+      <div class="admin-dancer-identity">
+        <div class="admin-dancer-avatar">${avatarHtml}</div>
+        <div class="admin-dancer-info">
+          <div class="admin-dancer-name">${escapeHtml(dancer.nombre || "Sin nombre")}</div>
+          <div class="admin-dancer-current-mesa">
+            ${renderMesaPillHtml(dancer.mesaPosada, { showPending: true, size: "sm" })}
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-dancer-controls">
+        <div class="admin-mesa-quick-btns" role="group" aria-label="Selector rápido de mesa">
+          ${quickButtonsHtml}
+          <button
+            type="button"
+            class="admin-mesa-btn admin-mesa-clear-btn ${!currentMesa ? "is-selected" : ""}"
+            data-mesa=""
+            title="Quitar mesa asignada"
+            aria-label="Quitar mesa asignada a ${escapeHtml(dancer.nombre)}"
+          >✕</button>
+        </div>
+
+        <select class="form-input admin-mesa-select" aria-label="Mesa asignada para ${escapeHtml(dancer.nombre)}">
+          ${selectOptionsHtml}
+        </select>
+      </div>
+    `;
+
+    row.querySelectorAll(".admin-mesa-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const raw = btn.dataset.mesa;
+        const nextMesa = raw ? Number(raw) : null;
+        if ((currentMesa ? currentMesa.id : null) === nextMesa) return;
+        assignDancerMesa(dancer, nextMesa, row);
+      });
+    });
+
+    const selectEl = row.querySelector(".admin-mesa-select");
+    if (selectEl) {
+      selectEl.addEventListener("change", () => {
+        const raw = selectEl.value;
+        const nextMesa = raw ? Number(raw) : null;
+        assignDancerMesa(dancer, nextMesa, row);
+      });
+    }
+
+    adminDancersList.appendChild(row);
+  });
+}
+
+async function assignDancerMesa(dancer, mesaNumber, rowEl) {
+  const dancerId = dancer.id || dancer.telefono;
+  if (!dancerId) return;
+
+  const mesaValue = getMesaInfo(mesaNumber) ? Number(mesaNumber) : null;
+
+  if (rowEl) {
+    rowEl.classList.add("is-saving");
+    rowEl.querySelectorAll("button, select").forEach((el) => {
+      el.disabled = true;
+    });
+  }
 
   try {
     if (!isPlaceholderConfig) {
-      const docRef = doc(db, BAILARINES_COLLECTION, phone);
-      await setDoc(docRef, payload, { merge: true });
+      const docRef = doc(db, BAILARINES_COLLECTION, dancerId);
+      await setDoc(docRef, { mesaPosada: mesaValue }, { merge: true });
     }
 
-    const existingIndex = allDancers.findIndex(
-      (d) => d.id === phone || d.telefono === phone
-    );
-    const updatedRecord = { id: phone, ...payload };
-
-    if (existingIndex >= 0) {
-      allDancers[existingIndex] = updatedRecord;
-    } else {
-      allDancers.push(updatedRecord);
+    const idx = allDancers.findIndex((d) => (d.id || d.telefono) === dancerId);
+    if (idx >= 0) {
+      allDancers[idx] = { ...allDancers[idx], mesaPosada: mesaValue };
     }
 
-    allDancers.sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es"));
     writeCachedDancers(allDancers);
     applyFilterAndRenderAll({ resetTreeSlots: true });
 
-    showToast("¡Tu esfera ha sido guardada en el Árbol Teocalli! 🎄", "success");
-    setTimeout(() => {
-      window.location.hash = "#index";
-    }, 850);
+    const mesaInfo = getMesaInfo(mesaValue);
+    if (mesaInfo) {
+      showToast(
+        `✅ ${dancer.nombre}: ${mesaInfo.nombre} (${mesaInfo.color}) guardada`,
+        "success"
+      );
+    } else {
+      showToast(`Mesa removida para ${dancer.nombre}`, "success");
+    }
   } catch (error) {
-    console.error("Error al guardar en Firestore:", error);
-    showToast("Hubo un error al guardar. Verifica tu palabra clave o conexión.", "error");
-  } finally {
-    setButtonLoading(saveDancerBtn, saveSpinner, false);
+    console.error("Error al asignar mesa en Firestore:", error);
+    showToast("No se pudo guardar la mesa. Verifica tu conexión.", "error");
+    renderAdminPanel();
   }
-});
+}
 
 /* ==========================================================================
    UTILIDADES

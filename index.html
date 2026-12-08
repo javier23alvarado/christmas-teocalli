@@ -14,20 +14,20 @@
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=18" />
-  <link rel="icon" type="image/png" href="./tecalliBlanco.png?v=18" />
+  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="icon" type="image/png" href="./tecalliBlanco.png?v=20" />
 </head>
 
 <body>
   <!-- Fondo festivo con destellos dorados y nieve tenue -->
   <div class="ambient-bg" aria-hidden="true"></div>
 
-  <!-- Encabezado de Navegación (Único punto de acceso al Portal del Bailarín) -->
+  <!-- Encabezado de Navegación -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#index" class="brand" id="navLogo">
         <span class="brand-star" aria-hidden="true">
-          <img src="./tecalliBlanco.png?v=17" alt="Ballet Folclórico Teocalli" class="brand-logo-img" />
+          <img src="./tecalliBlanco.png?v=20" alt="Ballet Folclórico Teocalli" class="brand-logo-img" />
         </span>
         <div class="brand-text">
           <span class="brand-title">Christmas Teocalli</span>
@@ -38,8 +38,8 @@
         <a href="#index" class="nav-link active" id="navTreeBtn">
           <span>🎄</span> Árbol Navideño
         </a>
-        <a href="#bailarin" class="btn btn-primary" id="navPortalBtn">
-          <span>✨</span> Registrar mis deseos
+        <a href="#admin" class="btn btn-primary" id="navAdminBtn">
+          <span>🔐</span> Admin
         </a>
       </nav>
     </div>
@@ -57,7 +57,7 @@
         <h1 id="heroHeading" class="hero-title">Nuestro Árbol de los Deseos</h1>
         <p class="hero-desc">
           Cada esfera representa a un bailarín de nuestra familia. Toca una esfera o busca su nombre para descubrir sus
-          gustos, tallas y lista detallada de deseos.
+          gustos, tallas, lista de deseos y su <strong>mesa asignada en la posada</strong>.
         </p>
 
         <!-- Barra de Búsqueda, Contador y Botón de Caché Bajo Demanda -->
@@ -257,488 +257,94 @@
 
 
     <!-- ==========================================================
-         VISTA 2: PORTAL DEL BAILARÍN (#bailarin)
+         VISTA 2: PANEL ADMINISTRADOR — ASIGNACIÓN DE MESAS (#admin)
          ========================================================== -->
-    <section id="view-bailarin" class="view-section hidden" aria-labelledby="portalHeading">
-      <div class="portal-wrapper">
-        <div class="portal-top-bar">
+    <section id="view-admin" class="view-section hidden" aria-labelledby="adminHeading">
+      <div class="portal-wrapper admin-wrapper">
+        <div class="portal-top-bar admin-top-bar">
           <a href="#index" class="btn btn-ghost">
             ← Volver al Árbol
           </a>
+          <button type="button" id="adminLogoutBtn" class="btn btn-outline btn-sm hidden">
+            🚪 Cerrar sesión
+          </button>
         </div>
 
         <div class="card portal-card">
           <div class="portal-header">
-            <span class="eyebrow">Portal del Bailarín</span>
-            <h1 id="portalHeading" class="portal-title">Cuelga o Edita tu Esfera</h1>
-            <p class="portal-desc">
-              Ingresa tu celular a 10 dígitos y tu <strong>palabra clave</strong>. Si es tu primera vez registrándote,
-              inventa una palabra clave fácil de recordar para proteger tu lista.
+            <span class="eyebrow">Panel Administrador · Posada Teocalli</span>
+            <h1 id="adminHeading" class="portal-title">Gestión de Mesas de la Posada</h1>
+            <p class="portal-desc" id="adminHeaderDesc">
+              Inicia sesión con el usuario administrador para consultar la lista completa de bailarines y asignar su
+              mesa para la posada.
             </p>
           </div>
 
-          <!-- Paso 1: Acceso con Celular + Palabra Clave -->
-          <form id="phoneLookupForm" class="lookup-form" novalidate>
+          <!-- Paso 1: Inicio de Sesión Único de Administrador -->
+          <form id="adminLoginForm" class="lookup-form admin-login-form" novalidate>
             <div class="lookup-fields-grid">
               <div class="lookup-field">
-                <label for="lookupPhone" class="form-label">Número de Celular (10 dígitos) <span
-                    class="req">*</span></label>
-                <input type="tel" id="lookupPhone" class="form-input phone-input" placeholder="Ej. 5512345678"
-                  maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required />
+                <label for="adminUser" class="form-label">Usuario <span class="req">*</span></label>
+                <input type="text" id="adminUser" class="form-input" placeholder="Ej. admin"
+                  autocomplete="username" required />
               </div>
 
               <div class="lookup-field">
-                <label for="lookupKeyword" class="form-label">Palabra Clave <span class="req">*</span></label>
+                <label for="adminPassword" class="form-label">Contraseña <span class="req">*</span></label>
                 <div class="password-input-wrap">
-                  <input type="password" id="lookupKeyword" class="form-input keyword-input"
-                    placeholder="Tu palabra clave secreta..." minlength="3" autocomplete="current-password" required />
-                  <button type="button" id="toggleKeywordBtn" class="toggle-password-btn"
-                    aria-label="Mostrar u ocultar palabra clave" title="Mostrar / ocultar">
+                  <input type="password" id="adminPassword" class="form-input keyword-input"
+                    placeholder="Contraseña de administrador..." autocomplete="current-password" required />
+                  <button type="button" id="toggleAdminPassBtn" class="toggle-password-btn"
+                    aria-label="Mostrar u ocultar contraseña" title="Mostrar / ocultar">
                     👁️
                   </button>
                 </div>
               </div>
 
               <div class="lookup-action">
-                <button type="submit" id="lookupBtn" class="btn btn-primary lookup-submit-btn">
+                <button type="submit" id="adminLoginBtn" class="btn btn-primary lookup-submit-btn">
                   <span class="btn-text">Entrar</span>
-                  <span class="spinner hidden" id="lookupSpinner"></span>
                 </button>
               </div>
             </div>
-            <p id="lookupFeedback" class="form-hint">
-              🔒 Si eres nuevo, esa palabra clave quedará guardada para cuando quieras volver a editar tus deseos.
+            <p class="form-hint">
+              🔒 Acceso exclusivo para administración. El registro y edición de deseos por parte de los usuarios está
+              cerrado.
             </p>
           </form>
 
-          <!-- Paso 2: Formulario de Registro / Edición Ampliado -->
-          <form id="dancerForm" class="dancer-form hidden" novalidate>
-            <div id="statusBanner" class="status-banner"></div>
-
-            <!-- Datos Personales -->
-            <fieldset class="form-section">
-              <legend class="section-legend">
-                <span class="legend-icon">👤</span> Datos Personales
-              </legend>
-
-              <div class="profile-upload-row">
-                <div class="avatar-preview-wrap">
-                  <img id="photoPreview" src="" alt="Vista previa de perfil" class="avatar-preview hidden" />
-                  <div id="avatarPlaceholder" class="avatar-placeholder">🎄</div>
-                </div>
-                <div class="upload-controls">
-                  <label for="photoInput" class="btn btn-outline btn-sm">
-                    📷 Subir foto de perfil
-                  </label>
-                  <input type="file" id="photoInput" accept="image/*" class="sr-only" />
-                  <button type="button" id="removePhotoBtn" class="btn-link hidden">Quitar foto</button>
-                  <span class="form-hint">Se comprime automáticamente en tu dispositivo para carga ultrarrápida.</span>
-                </div>
+          <!-- Paso 2: Panel de Asignación de Mesas (Visible tras iniciar sesión) -->
+          <div id="adminDashboard" class="admin-dashboard hidden">
+            <!-- Resumen de Conteos y Filtro Rápido por Mesa -->
+            <div class="admin-summary-section">
+              <div class="admin-summary-header">
+                <span class="admin-summary-label">🍽️ Mesas de la Posada (toca para filtrar):</span>
+                <button type="button" id="adminRefreshBtn" class="btn btn-outline btn-sm">
+                  ↻ Actualizar lista
+                </button>
               </div>
-
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="dancerName" class="form-label">Nombre completo <span class="req">*</span></label>
-                  <input type="text" id="dancerName" class="form-input" placeholder="Ej. Valeria Morales" required />
-                </div>
-                <div class="form-group">
-                  <label for="dancerPhone" class="form-label">Número de celular (ID)</label>
-                  <input type="tel" id="dancerPhone" class="form-input input-readonly" readonly />
-                </div>
-              </div>
-
-              <!-- Género (Hombre / Mujer / Sin especificar) -->
-              <div class="preference-row gender-preference-row">
-                <div class="toggle-group">
-                  <span class="form-label">Género</span>
-                  <div class="radio-pills" role="radiogroup" aria-label="Género">
-                    <label class="radio-pill">
-                      <input type="radio" name="dancerGenero" value="Hombre" id="generoHombre" />
-                      <span>🕺 Hombre</span>
-                    </label>
-                    <label class="radio-pill">
-                      <input type="radio" name="dancerGenero" value="Mujer" id="generoMujer" />
-                      <span>💃 Mujer</span>
-                    </label>
-                    <label class="radio-pill">
-                      <input type="radio" name="dancerGenero" value="Sin especificar" id="generoSinEspecificar"
-                        checked />
-                      <span>✨ Sin especificar</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </fieldset>
-
-            <!-- ==========================================================
-                 INTERRUPTOR PRINCIPAL: MODO "¡SORPRÉNDEME! 🎁"
-                 ========================================================== -->
-            <div class="surprise-me-card" id="surpriseMeCard">
-              <label class="surprise-switch-label" for="sorprendemeToggle">
-                <div class="surprise-switch-control">
-                  <input type="checkbox" id="sorprendemeToggle" class="surprise-checkbox" />
-                  <span class="surprise-slider"></span>
-                </div>
-                <div class="surprise-switch-text">
-                  <span class="surprise-title">🎁 ¡Sorpréndeme! Estoy abierto(a) a recibir cualquier detalle con
-                    cariño.</span>
-                  <span class="surprise-subtitle">Actívalo si prefieres dar libertad total a tu amigo secreto sin llenar
-                    cada categoría.</span>
-                </div>
-              </label>
-
-              <div id="sorprendemeActiveMsg" class="surprise-active-banner hidden">
-                ✨ <strong>¡Genial! Tu amigo secreto tiene total libertad para elegir tu regalo.</strong>
-              </div>
+              <div id="adminMesaSummary" class="admin-mesa-summary" role="group"
+                aria-label="Filtro y conteo por mesa"></div>
             </div>
 
-            <!-- ==========================================================
-                 PERMISO DE REGALOS DE BROMA / CHUSCOS (Siempre disponible)
-                 ========================================================== -->
-            <fieldset class="form-section joke-gift-section">
-              <legend class="section-legend">
-                <span class="legend-icon">🤡</span> Regalos de Broma / Chuscos
-              </legend>
-
-              <div class="preference-row">
-                <div class="toggle-group">
-                  <div class="toggle-label-stack">
-                    <span class="form-label">¿Aceptas regalos de broma o chuscos?</span>
-                    <span class="toggle-subhint">Da permiso a tu amigo secreto de acompañarlo o jugarte una broma
-                      divertida en el intercambio.</span>
-                  </div>
-                  <div class="radio-pills" role="radiogroup" aria-label="¿Aceptas regalos de broma?">
-                    <label class="radio-pill">
-                      <input type="radio" name="aceptaBroma" value="si" id="bromaSi" />
-                      <span>Sí acepto</span>
-                    </label>
-                    <label class="radio-pill">
-                      <input type="radio" name="aceptaBroma" value="no" id="bromaNo" checked />
-                      <span>No por ahora</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div id="bromaFieldsGroup" class="conditional-field hidden">
-                  <div class="form-group">
-                    <label for="bromaIdeas" class="form-label">¡Permiso concedido! 🤣 ¿Alguna pista o límite para la
-                      broma? (Opcional)</label>
-                    <input type="text" id="bromaIdeas" class="form-input"
-                      placeholder="Ej. Algo chusco para reírnos todos, memes, calcetines graciosos, taza con foto épica..." />
-                  </div>
-                </div>
+            <!-- Buscador interno del Administrador -->
+            <div class="admin-toolbar">
+              <div class="search-box admin-search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" id="adminSearchInput" class="search-input"
+                  placeholder="Buscar bailarín por nombre..." autocomplete="off" />
+                <button type="button" id="adminClearSearchBtn" class="clear-search-btn hidden"
+                  aria-label="Limpiar búsqueda">✕</button>
               </div>
-            </fieldset>
-
-            <!-- ==========================================================
-                 CONTENEDOR DE SECCIONES DETALLADAS (Se pliega si elige Sorpréndeme)
-                 ========================================================== -->
-            <div id="detailedPreferencesContainer" class="detailed-preferences-container">
-
-              <!-- 1. Comida y Antojos Salados -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">🌮</span> 1. Comida y Antojos Salados
-                </legend>
-
-                <div class="preference-row">
-                  <div class="toggle-group">
-                    <span class="form-label">¿Aceptas comida preparada / delivery?</span>
-                    <div class="radio-pills" role="radiogroup" aria-label="¿Aceptas comida preparada?">
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaComida" value="si" id="comidaSi" checked />
-                        <span>Sí acepto</span>
-                      </label>
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaComida" value="no" id="comidaNo" />
-                        <span>No por ahora</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div id="comidaFieldsGroup" class="conditional-field">
-                    <div class="form-grid-2">
-                      <div class="form-group">
-                        <label for="comidaFavorita" class="form-label">Platillos favoritos (Tacos, Tortas, Sushi, Pizza,
-                          Casera...)</label>
-                        <input type="text" id="comidaFavorita" class="form-input"
-                          placeholder="Ej. Tacos al pastor, sushi empanizado, pizza pepperoni..." />
-                      </div>
-                      <div class="form-group">
-                        <label for="comidaDieta" class="form-label">¿Estás a dieta o régimen especial? (Qué comes y qué
-                          no)</label>
-                        <input type="text" id="comidaDieta" class="form-input"
-                          placeholder="Ej. Sin harinas refinadas / Vegetariano / Ninguna..." />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 2. Frutas y Frescura -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">🍓</span> 2. Frutas y Frescura
-                </legend>
-
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label for="frutasFavoritas" class="form-label">Frutas favoritas que te encantan</label>
-                    <input type="text" id="frutasFavoritas" class="form-input"
-                      placeholder="Ej. Mango, fresas, uvas verdes, mandarina..." />
-                  </div>
-                  <div class="form-group">
-                    <label for="frutasNoCome" class="form-label">Frutas que CERO comes o no toleras</label>
-                    <input type="text" id="frutasNoCome" class="form-input"
-                      placeholder="Ej. Papaya, melón, plátano..." />
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 3. Bebidas -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">☕</span> 3. Bebidas
-                </legend>
-
-                <div class="form-grid-3">
-                  <div class="form-group">
-                    <label for="bebidasRefrescos" class="form-label">Refrescos preferidos (marca y sabor)</label>
-                    <input type="text" id="bebidasRefrescos" class="form-input"
-                      placeholder="Ej. Coca-Cola Zero, Mundet roja, Sprite..." />
-                  </div>
-                  <div class="form-group">
-                    <label for="bebidasJugos" class="form-label">Jugos / Aguas frescas preferidas</label>
-                    <input type="text" id="bebidasJugos" class="form-input"
-                      placeholder="Ej. Agua de horchata, jamaica, jugo de mango..." />
-                  </div>
-                  <div class="form-group">
-                    <label for="bebidasCalientes" class="form-label">Bebidas calientes (café, té, chocolate,
-                      tisanas)</label>
-                    <input type="text" id="bebidasCalientes" class="form-input"
-                      placeholder="Ej. Café latte vainilla, chai, tisana frutos rojos..." />
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 4. Postres y Dulces -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">🧁</span> 4. Postres y Dulces
-                </legend>
-
-                <div class="preference-row">
-                  <div class="toggle-group">
-                    <span class="form-label">¿Aceptas postres y dulces?</span>
-                    <div class="radio-pills" role="radiogroup" aria-label="¿Aceptas postres?">
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaPostres" value="si" id="postresSi" checked />
-                        <span>Sí acepto</span>
-                      </label>
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaPostres" value="no" id="postresNo" />
-                        <span>No por ahora</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div id="postresFieldsGroup" class="conditional-field">
-                    <div class="form-grid-2">
-                      <div class="form-group">
-                        <label for="postresSabores" class="form-label">Sabores predilectos de postre</label>
-                        <input type="text" id="postresSabores" class="form-input"
-                          placeholder="Ej. Chocolate, vainilla, frutos rojos, cajeta/dulce de leche..." />
-                      </div>
-                      <div class="form-group">
-                        <label for="dulcesPreferidos" class="form-label">Dulces y botanas (Chocolates, gomitas,
-                          aciditos/picosos)</label>
-                        <input type="text" id="dulcesPreferidos" class="form-input"
-                          placeholder="Ej. Ferrero, panditas ácidos, skwinkles, pistaches..." />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 5. Souvenirs y Recuerdos -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">🧸</span> 5. Souvenirs y Recuerdos
-                </legend>
-
-                <div class="preference-row">
-                  <div class="toggle-group">
-                    <span class="form-label">¿Aceptas souvenirs o detalles coleccionables?</span>
-                    <div class="radio-pills" role="radiogroup" aria-label="¿Aceptas souvenirs?">
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaSouvenirs" value="si" id="souvenirsSi" checked />
-                        <span>Sí acepto</span>
-                      </label>
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaSouvenirs" value="no" id="souvenirsNo" />
-                        <span>No por ahora</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div id="souvenirsCheckboxesGroup" class="conditional-field">
-                    <span class="form-label">Marca los souvenirs que te gustaría recibir:</span>
-                    <div class="checkbox-chips-grid">
-                      <label class="checkbox-chip">
-                        <input type="checkbox" name="souvenirItem" value="Peluches" />
-                        <span>🧸 Peluches</span>
-                      </label>
-                      <label class="checkbox-chip">
-                        <input type="checkbox" name="souvenirItem" value="Llaveros" />
-                        <span>🔑 Llaveros</span>
-                      </label>
-                      <label class="checkbox-chip">
-                        <input type="checkbox" name="souvenirItem" value="Tazas / Termos" />
-                        <span>☕ Tazas / Termos</span>
-                      </label>
-                      <label class="checkbox-chip">
-                        <input type="checkbox" name="souvenirItem" value="Pines / Stickers" />
-                        <span>📌 Pines / Stickers</span>
-                      </label>
-                      <label class="checkbox-chip">
-                        <input type="checkbox" name="souvenirItem" value="Calcetines temáticos" />
-                        <span>🧦 Calcetines temáticos</span>
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 6. Gustos Pop, Música y Fandoms -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">🎵</span> 6. Gustos Pop, Música y Fandoms
-                </legend>
-
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label for="popPersonajes" class="form-label">Caricaturas, series, anime o personajes
-                      favoritos</label>
-                    <input type="text" id="popPersonajes" class="form-input"
-                      placeholder="Ej. Studio Ghibli, Snoopy, Spider-Man, Friends, Hello Kitty..." />
-                  </div>
-                  <div class="form-group">
-                    <label for="popMusica" class="form-label">Artistas, bandas o géneros musicales que más
-                      escuchas</label>
-                    <input type="text" id="popMusica" class="form-input"
-                      placeholder="Ej. Luis Miguel, Taylor Swift, Regional, Rock clásico, Salsa..." />
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 7. Ropa y Calzado -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">👕</span> 7. Ropa y Calzado
-                </legend>
-
-                <!-- Ropa Toggle + Tallas -->
-                <div class="preference-row">
-                  <div class="toggle-group">
-                    <span class="form-label">¿Aceptas ropa en el intercambio?</span>
-                    <div class="radio-pills" role="radiogroup" aria-label="¿Aceptas ropa?">
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaRopa" value="si" id="ropaSi" />
-                        <span>Sí acepto</span>
-                      </label>
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaRopa" value="no" id="ropaNo" checked />
-                        <span>No por ahora</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div id="tallaRopaGroup" class="conditional-field hidden">
-                    <div class="form-grid-2">
-                      <div class="form-group">
-                        <label for="tallaPlayera" class="form-label">Talla de playera / blusa / sudadera (XS, S, M, L,
-                          XL...)</label>
-                        <input type="text" id="tallaPlayera" class="form-input"
-                          placeholder="Ej. Playera M, Sudadera L (oversize)..." />
-                      </div>
-                      <div class="form-group">
-                        <label for="tallaPantalon" class="form-label">Talla de pantalón / pants</label>
-                        <input type="text" id="tallaPantalon" class="form-input" placeholder="Ej. 28 / 30 o M..." />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Calzado Toggle + Talla -->
-                <div class="preference-row">
-                  <div class="toggle-group">
-                    <span class="form-label">¿Aceptas calzado?</span>
-                    <div class="radio-pills" role="radiogroup" aria-label="¿Aceptas calzado?">
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaZapatos" value="si" id="zapatosSi" />
-                        <span>Sí acepto</span>
-                      </label>
-                      <label class="radio-pill">
-                        <input type="radio" name="aceptaZapatos" value="no" id="zapatosNo" checked />
-                        <span>No por ahora</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div id="tallaZapatosGroup" class="conditional-field hidden">
-                    <div class="form-group">
-                      <label for="tallaZapatos" class="form-label">Talla / número de calzado mexicano (MX)</label>
-                      <input type="text" id="tallaZapatos" class="form-input" placeholder="Ej. 24.5 MX o 27 MX..." />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label for="coloresFavoritos" class="form-label">Colores predilectos en prendas / accesorios</label>
-                    <input type="text" id="coloresFavoritos" class="form-input"
-                      placeholder="Ej. Negro, verde esmeralda, vino, beige, dorado..." />
-                  </div>
-                  <div class="form-group">
-                    <label for="coloresNoUsa" class="form-label">Colores que NUNCA usarías</label>
-                    <input type="text" id="coloresNoUsa" class="form-input"
-                      placeholder="Ej. Amarillo fosforescente, naranja..." />
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- 8. Restricciones, Alergias e Ideas Extra -->
-              <fieldset class="form-section">
-                <legend class="section-legend">
-                  <span class="legend-icon">⚠️</span> 8. Restricciones, Alergias y Deseos Especiales
-                </legend>
-
-                <div class="form-group">
-                  <label for="restriccionesAlergias" class="form-label">Alergias a alimentos, telas, perfumes o cosas
-                    que definitivamente NO te gustaría recibir</label>
-                  <input type="text" id="restriccionesAlergias" class="form-input"
-                    placeholder="Ej. Alergia al cacahuate, perfumes muy dulces, bisutería de fantasía..." />
-                </div>
-
-                <div class="form-group">
-                  <label for="intercambioSugerencias" class="form-label">🎁 Ideas o deseos especiales para el último
-                    regalo sorpresa (de al menos $500 MXN)</label>
-                  <textarea id="intercambioSugerencias" class="form-textarea" rows="3"
-                    placeholder="Especifica opciones para tu regalo final sorpresa (mínimo $500 pesos): accesorios de ensayo, rodilleras, bolsa deportiva, calzado, perfume, libros, tarjetas de regalo..."></textarea>
-                </div>
-              </fieldset>
-
+              <div class="admin-list-count" id="adminListCount">0 bailarines</div>
             </div>
 
-            <!-- Botones de Acción -->
-            <div class="form-actions">
-              <a href="#index" class="btn btn-ghost">Volver al Árbol</a>
-              <button type="submit" id="saveDancerBtn" class="btn btn-primary btn-lg">
-                <span class="btn-text" id="saveBtnText">Guardar mi Esfera en el Árbol</span>
-                <span class="spinner hidden" id="saveSpinner"></span>
-              </button>
-            </div>
-          </form>
+            <!-- Lista de Usuarios con Selector de Mesa -->
+            <div id="adminDancersList" class="admin-dancers-list" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -784,7 +390,7 @@
   </footer>
 
   <!-- Script Principal (ES Module) -->
-  <script type="module" src="app.js?v=19"></script>
+  <script type="module" src="app.js?v=20"></script>
 </body>
 
 </html>

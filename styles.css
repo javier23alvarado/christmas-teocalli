@@ -2579,6 +2579,433 @@ body {
 }
 
 /* ==========================================================================
+   MESAS DE LA POSADA (ETIQUETAS DE COLORES, BANNER DEL MODAL Y PANEL ADMIN)
+   1: Verde | 2: Azul | 3: Rosa | 4: Naranja | 5: Amarillo | 6: Morado
+   ========================================================================== */
+.mesa-verde {
+  --mesa-bg: #DCFCE7;
+  --mesa-border: #22C55E;
+  --mesa-dot: #16A34A;
+  --mesa-text: #14532D;
+}
+
+.mesa-azul {
+  --mesa-bg: #DBEAFE;
+  --mesa-border: #3B82F6;
+  --mesa-dot: #2563EB;
+  --mesa-text: #1E3A8A;
+}
+
+.mesa-rosa {
+  --mesa-bg: #FCE7F3;
+  --mesa-border: #EC4899;
+  --mesa-dot: #DB2777;
+  --mesa-text: #831843;
+}
+
+.mesa-naranja {
+  --mesa-bg: #FFEDD5;
+  --mesa-border: #F97316;
+  --mesa-dot: #EA580C;
+  --mesa-text: #7C2D12;
+}
+
+.mesa-amarillo {
+  --mesa-bg: #FEF9C3;
+  --mesa-border: #EAB308;
+  --mesa-dot: #CA8A04;
+  --mesa-text: #713F12;
+}
+
+.mesa-morado {
+  --mesa-bg: #F3E8FF;
+  --mesa-border: #A855F7;
+  --mesa-dot: #9333EA;
+  --mesa-text: #581C87;
+}
+
+.mesa-sin-asignar {
+  --mesa-bg: #F1F5F9;
+  --mesa-border: #CBD5E1;
+  --mesa-dot: #94A3B8;
+  --mesa-text: #475569;
+}
+
+.mesa-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  background: var(--mesa-bg, #F1F5F9);
+  color: var(--mesa-text, #475569);
+  border: 1.5px solid var(--mesa-border, #CBD5E1);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.mesa-pill-sm {
+  font-size: 0.7rem;
+  padding: 0.18rem 0.62rem;
+}
+
+.mesa-pill-md {
+  font-size: 0.78rem;
+  padding: 0.28rem 0.85rem;
+}
+
+.mesa-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mesa-dot, #94A3B8);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+}
+
+.card-mesa-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.32rem;
+}
+
+.ornament-mesa-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mesa-dot, #94A3B8);
+  margin-right: 4px;
+  vertical-align: middle;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+/* Banner de Mesa Asignada dentro del Modal Público del Bailarín */
+.modal-mesa-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 1.1rem;
+  border-radius: 18px;
+  background: var(--mesa-bg, #F1F5F9);
+  border: 2px solid var(--mesa-border, #CBD5E1);
+  color: var(--mesa-text, #475569);
+  box-shadow: 0 6px 18px rgba(50, 100, 50, 0.08);
+}
+
+.modal-mesa-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.modal-mesa-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.modal-mesa-eyebrow {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.modal-mesa-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--mesa-text, #475569);
+  line-height: 1.25;
+}
+
+.modal-mesa-number-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--mesa-dot, #94A3B8);
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+/* Panel Administrador (#view-admin) */
+.admin-wrapper {
+  max-width: 960px;
+}
+
+.admin-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-primary.active {
+  box-shadow: 0 0 0 3px var(--grinch-lime), var(--glow-red);
+}
+
+.admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-summary-section {
+  background: var(--pastel-mint);
+  border: 2px solid #D9F99D;
+  border-radius: 18px;
+  padding: 1.05rem 1.2rem;
+}
+
+.admin-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.admin-summary-label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-title-forest);
+}
+
+.admin-mesa-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--mesa-border, #CBD5E1);
+  background: var(--mesa-bg, #FFFFFF);
+  color: var(--mesa-text, var(--text-title-forest));
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.admin-filter-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(27, 67, 28, 0.12);
+}
+
+.admin-filter-pill.is-active {
+  box-shadow: 0 0 0 3px var(--text-title-forest);
+  transform: translateY(-1px);
+}
+
+.admin-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--mesa-text, var(--text-title-forest));
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.admin-search-box {
+  max-width: 420px;
+}
+
+.admin-list-count {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-title-forest);
+  background: #ECFCCB;
+  border: 1.5px solid var(--grinch-lime);
+  padding: 0.42rem 1rem;
+  border-radius: var(--radius-pill);
+}
+
+.admin-dancers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.admin-dancer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 16px;
+  background: var(--candy-white);
+  border: 2px solid #E2F2E4;
+  box-shadow: 0 4px 14px rgba(50, 100, 50, 0.06);
+  transition: var(--transition-smooth);
+}
+
+.admin-dancer-row:hover {
+  border-color: var(--grinch-lime);
+  box-shadow: 0 8px 20px rgba(50, 100, 50, 0.11);
+}
+
+.admin-dancer-row.is-saving {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.admin-dancer-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-dancer-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--candy-white);
+  background: radial-gradient(circle at 32% 30%, #FF8A93, #E52535 60%, #990F1C);
+  border: 2.5px solid var(--grinch-lime);
+  overflow: hidden;
+}
+
+.admin-dancer-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-dancer-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-dancer-name {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--text-title-forest);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-dancer-current-mesa {
+  display: flex;
+  align-items: center;
+}
+
+.admin-dancer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.admin-mesa-quick-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-mesa-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--mesa-border, #CBD5E1);
+  background: var(--mesa-bg, #F8FAFC);
+  color: var(--mesa-text, #475569);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-bounce);
+}
+
+.admin-mesa-btn:hover {
+  transform: scale(1.12);
+}
+
+.admin-mesa-btn.is-selected {
+  background: var(--mesa-dot, #64748B);
+  color: #FFFFFF;
+  border-color: var(--text-title-forest);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  transform: scale(1.08);
+}
+
+.admin-mesa-clear-btn {
+  --mesa-bg: #F8FAFC;
+  --mesa-border: #CBD5E1;
+  --mesa-dot: #64748B;
+  --mesa-text: #64748B;
+  font-size: 0.72rem;
+}
+
+.admin-mesa-select {
+  width: 185px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-title-forest);
+  cursor: pointer;
+}
+
+.admin-empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  background: var(--pastel-mint);
+  border: 2px dashed var(--border-soft-green);
+  border-radius: 16px;
+}
+
+/* ==========================================================================
    FOOTER & RESPONSIVIDAD (Móvil, Tablet y Escritorio)
    ========================================================================== */
 .site-footer {
@@ -2668,6 +3095,25 @@ body {
 
   .modal-header {
     margin: 0 -1.25rem 1.25rem;
+  }
+
+  .admin-dancer-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .admin-dancer-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-mesa-quick-btns {
+    justify-content: space-between;
+  }
+
+  .admin-mesa-select {
+    width: 100%;
   }
 }
 
