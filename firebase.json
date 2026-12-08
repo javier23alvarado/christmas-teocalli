@@ -9,6 +9,9 @@
       "firebase.json",
       "firestore.rules",
       "**/.*",
+      "**/.*/**",
+      ".git/**",
+      ".firebase/**",
       "**/node_modules/**"
     ],
     "rewrites": [
